@@ -84,6 +84,7 @@ cc_library(
 # Tests of the core logic. Like babel_bundle.js, they are bundled by esbuild,
 # which consumes babel-standalone as a plain JS library.
 _TEST_BUNDLE_SRCS = _CORE_SRCS + [
+    "babel_implementations_for_test.ts",
     "package.json",
     _BABEL_STANDALONE,
 ]
