@@ -121,6 +121,27 @@ cc_test(
 )
 
 cc_library(
+    name = "source_annotation",
+    srcs = ["source_annotation.cc"],
+    hdrs = ["source_annotation.h"],
+    deps = [
+        "//maldoca/js/ir:utf16",
+        "@abseil-cpp//absl/algorithm:container",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/types:span",
+    ],
+)
+
+cc_test(
+    name = "source_annotation_test",
+    srcs = ["source_annotation_test.cc"],
+    deps = [
+        ":source_annotation",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_library(
     name = "conditional_forward_per_var_dataflow_analysis",
     hdrs = ["conditional_forward_per_var_dataflow_analysis.h"],
     deps = [
