@@ -156,7 +156,9 @@ def generate_test_file(
   )
 
   output = run_command(command).decode("utf-8")
-  output = output.strip()
+  # Keep the leading spaces of the first line: some outputs (e.g., source code
+  # annotated by an analysis) are indented.
+  output = output.rstrip().lstrip("\n")
 
   if prefix:
     lines = output.split("\n")
