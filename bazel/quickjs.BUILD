@@ -25,11 +25,11 @@ cc_library(
         "-Wno-unused-variable",
         "-fno-sanitize=float-cast-overflow",
         "-D_GNU_SOURCE",
-        "-DCONFIG_VERSION='\"2024-01-13\"'",
+        "-DCONFIG_VERSION='\"2025-09-13\"'",
     ],
     hdrs = [
         "quickjs/cutils.h",
-        "quickjs/libbf.h",
+        "quickjs/dtoa.h",
         "quickjs/libregexp.h",
         "quickjs/libregexp-opcode.h",
         "quickjs/libunicode.h",
@@ -42,7 +42,7 @@ cc_library(
     ],
     srcs = [
         "quickjs/cutils.c",
-        "quickjs/libbf.c",
+        "quickjs/dtoa.c",
         "quickjs/libregexp.c",
         "quickjs/libunicode.c",
         "quickjs/quickjs.c",

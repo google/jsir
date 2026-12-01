@@ -18,12 +18,18 @@ def _llvm_deps_impl(_):
         remote = "https://github.com/llvm/llvm-project.git",
     )
 
+    # QuickJS is pinned to the same version as the Google monorepo
+    # (third_party/quickjs/METADATA). Keep QUICKJS_VERSION in sync with it, and
+    # update CONFIG_VERSION and the file list in bazel/quickjs.BUILD too.
+    QUICKJS_VERSION = "2025-09-13"
+    QUICKJS_SHA256 = "6f1f322aea3bb3a90858db85c9fe717013fde4df7dfcafe2f57e78f5bb4b4a0c"
+
     http_archive(
         name = "quickjs",
         build_file = "@jsir//:bazel/quickjs.BUILD",
-        sha256 = "3c4bf8f895bfa54beb486c8d1218112771ecfc5ac3be1036851ef41568212e03",
-        urls = ["https://bellard.org/quickjs/quickjs-2024-01-13.tar.xz"],
-        strip_prefix = "quickjs-2024-01-13",
+        sha256 = QUICKJS_SHA256,
+        urls = ["https://bellard.org/quickjs/quickjs-%s.tar.xz" % QUICKJS_VERSION],
+        strip_prefix = "quickjs-%s" % QUICKJS_VERSION,
         add_prefix = "quickjs",
     )
 

@@ -241,7 +241,7 @@
   "moduleExtensions": {
     "//bazel:extensions.bzl%llvm_deps": {
       "general": {
-        "bzlTransitiveDigest": "EoCdys/B/8M6Ttlit/5gr1DKcG0Sl0tMTf9p9jIvzJg=",
+        "bzlTransitiveDigest": "an3Nq6xboOA+TobLUTTxP5vQceS/+1QouhW+GZCPdw4=",
         "usagesDigest": "QGA45wRli+BjIBRkTDK7yAR+9l3yCvtQrHVMmHhL4y4=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -260,11 +260,11 @@
             "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
             "attributes": {
               "build_file": "@@//:bazel/quickjs.BUILD",
-              "sha256": "3c4bf8f895bfa54beb486c8d1218112771ecfc5ac3be1036851ef41568212e03",
+              "sha256": "6f1f322aea3bb3a90858db85c9fe717013fde4df7dfcafe2f57e78f5bb4b4a0c",
               "urls": [
-                "https://bellard.org/quickjs/quickjs-2024-01-13.tar.xz"
+                "https://bellard.org/quickjs/quickjs-2025-09-13.tar.xz"
               ],
-              "strip_prefix": "quickjs-2024-01-13",
+              "strip_prefix": "quickjs-2025-09-13",
               "add_prefix": "quickjs"
             }
           }
