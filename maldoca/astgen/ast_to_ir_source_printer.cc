@@ -557,7 +557,6 @@ void AstToIrSourcePrinter::PrintLiteralAttrField(const AstDef& ast,
       if (field.type().IsA<VariantType>()) {
         member_rhs = absl::StrFormat("std::get<%zu>(%s)", *member, rhs);
       }
-      std::string literal_rhs;
       std::string condition;
       std::string type_class =
           (Symbol(ast.lang_name()) + type_name).ToPascalCase();
