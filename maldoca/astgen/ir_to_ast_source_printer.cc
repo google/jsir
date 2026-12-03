@@ -60,6 +60,17 @@ static Symbol GetVisitor(const NodeDef& node, FieldKind kind) {
 
 }  // namespace
 
+std::string IrToAstSourcePrinter::ClassName(const AstDef& ast) const {
+  if (!class_name_.empty()) {
+    return class_name_;
+  }
+  absl::string_view ir_lang = ir_lang_name_.empty()
+                                  ? ast.lang_name()
+                                  : absl::string_view(ir_lang_name_);
+  auto ir_name = Symbol(absl::StrCat(ir_lang, "ir"));
+  return absl::StrCat(ir_name.ToPascalCase(), "ToAst");
+}
+
 void IrToAstSourcePrinter::PrintAst(const AstDef& ast,
                                     absl::string_view cc_namespace,
                                     absl::string_view ast_path,
@@ -174,11 +185,8 @@ void IrToAstSourcePrinter::PrintNonLeafNode(const AstDef& ast,
         break;
     }
   }
-  auto ir_name = Symbol(absl::StrCat(ir_lang, "ir"));
   auto visitor = GetVisitor(node, kind);
-  std::string class_name = class_name_.empty()
-                               ? absl::StrCat(ir_name.ToPascalCase(), "ToAst")
-                               : class_name_;
+  std::string class_name = ClassName(ast);
 
   auto vars = WithVars({
       {"InputType", input_type},
@@ -248,16 +256,13 @@ void IrToAstSourcePrinter::PrintLeafNode(const AstDef& ast, const NodeDef& node,
                                   ? ast.lang_name()
                                   : absl::string_view(ir_lang_name_);
   auto ir_op_name = node.ir_op_name(ir_lang, kind).value();
-  auto ir_name = Symbol(absl::StrCat(ir_lang, "ir"));
 
   auto visitor = Symbol("Visit") + node.name();
   if (kind == FIELD_KIND_LVAL) {
     visitor += "Ref";
   }
 
-  std::string class_name = class_name_.empty()
-                               ? absl::StrCat(ir_name.ToPascalCase(), "ToAst")
-                               : class_name_;
+  std::string class_name = ClassName(ast);
 
   auto vars = WithVars({
       {"OpName", ir_op_name.ToPascalCase()},
@@ -737,7 +742,7 @@ void IrToAstSourcePrinter::PrintConverter(const AstDef& ast, const Type& type,
 
     case TypeKind::kClass: {
       const auto& class_type = static_cast<const ClassType&>(type);
-      PrintClassConverter(class_type, lang_name, kind);
+      PrintClassConverter(ast, class_type, lang_name, kind);
       break;
     }
 
@@ -789,7 +794,8 @@ void IrToAstSourcePrinter::PrintEnumConverter(const EnumType& enum_type,
   Print("Enum<$cc_type$>(StringTo$EnumName$)");
 }
 
-void IrToAstSourcePrinter::PrintClassConverter(const ClassType& class_type,
+void IrToAstSourcePrinter::PrintClassConverter(const AstDef& ast,
+                                               const ClassType& class_type,
                                                absl::string_view lang_name,
                                                FieldKind kind) {
   auto visitor = Symbol("Visit") + class_type.name();
@@ -800,11 +806,14 @@ void IrToAstSourcePrinter::PrintClassConverter(const ClassType& class_type,
     visitor += "Ref";
   }
 
-  auto vars = WithVars({{"Visitor", visitor.ToPascalCase()}});
+  auto vars = WithVars({
+      {"ClassName", ClassName(ast)},
+      {"Visitor", visitor.ToPascalCase()},
+  });
   if (kind == FIELD_KIND_ATTR) {
-    Print("ToAttrConverter($Visitor$)");
+    Print("MakeAttrConverter<&$ClassName$::$Visitor$>()");
   } else {
-    Print("ToOpConverter($Visitor$)");
+    Print("MakeOpConverter<&$ClassName$::$Visitor$>()");
   }
 }
 
@@ -863,7 +872,7 @@ void IrToAstSourcePrinter::PrintPerMemberKindsConverter(const AstDef& ast,
         const auto& class_type = static_cast<const ClassType&>(*member);
         tab_printer.Print();
         PrintClassConverter(
-            class_type, ast.lang_name(),
+            ast, class_type, ast.lang_name(),
             FieldMemberIrKind(field, class_type.name().ToPascalCase(),
                               op_kind));
       }

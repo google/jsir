@@ -19,23 +19,26 @@
 
 #include "mlir/IR/Operation.h"
 #include "absl/status/statusor.h"
+#include "maldoca/astgen/ir_to_ast_util.h"
 #include "maldoca/astgen/test/variant/ast.generated.h"
 #include "maldoca/astgen/test/variant/ir.h"
 
 namespace maldoca {
 
-class VirToAst {
+class VirToAst : public IrToAst {
  public:
-  static absl::StatusOr<std::unique_ptr<VBaseClass>> VisitBaseClass(
+  using IrToAst::IrToAst;
+
+  absl::StatusOr<std::unique_ptr<VBaseClass>> VisitBaseClass(
       VirBaseClassOpInterface op);
 
-  static absl::StatusOr<std::unique_ptr<VDerivedClass1>> VisitDerivedClass1(
+  absl::StatusOr<std::unique_ptr<VDerivedClass1>> VisitDerivedClass1(
       VirDerivedClass1Op op);
 
-  static absl::StatusOr<std::unique_ptr<VDerivedClass2>> VisitDerivedClass2(
+  absl::StatusOr<std::unique_ptr<VDerivedClass2>> VisitDerivedClass2(
       VirDerivedClass2Op op);
 
-  static absl::StatusOr<std::unique_ptr<VNode>> VisitNode(VirNodeOp op);
+  absl::StatusOr<std::unique_ptr<VNode>> VisitNode(VirNodeOp op);
 
  private:
   template <typename T, typename... Args>

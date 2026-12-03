@@ -34,9 +34,11 @@
 #include "mlir/IR/Region.h"
 #include "mlir/IR/Value.h"
 #include "mlir/IR/ValueRange.h"
+#include "absl/base/attributes.h"
 #include "absl/status/status.h"
 #include "absl/status/status_macros.h"
 #include "absl/status/statusor.h"
+#include "absl/strings/str_format.h"
 #include "absl/strings/string_view.h"
 #include "nlohmann/json.hpp"
 #include "maldoca/astgen/mlir_json_utils.h"
@@ -239,7 +241,7 @@ ToOpConverter<mlir::Operation*, std::variant<T...>> OpVariant(
             absl::InvalidArgumentError("No variant matched.");
         (
             [&] {
-              if (!matched) {
+              if (!matched && absl::IsInvalidArgument(last_error)) {
                 auto val_or = converters(op);
                 if (val_or.ok()) {
                   matched = true;
@@ -451,7 +453,7 @@ ToAttrConverter<mlir::Attribute, std::variant<T...>> AttrVariant(
             absl::InvalidArgumentError("No variant matched.");
         (
             [&] {
-              if (!matched) {
+              if (!matched && absl::IsInvalidArgument(last_error)) {
                 auto val_or = converters(attr);
                 if (val_or.ok()) {
                   matched = true;
@@ -684,6 +686,82 @@ inline ToAttrConverter<mlir::DictionaryAttr, nlohmann::json> ToJson() {
         return MlirAttrToJson(attr);
       });
 }
+
+namespace internal {
+
+template <typename MethodT>
+struct MemberVisitTraits;
+
+template <typename ClassT, typename ArgT, typename RetT>
+struct MemberVisitTraits<absl::StatusOr<RetT> (ClassT::*)(ArgT)> {
+  using Class = ClassT;
+  using Arg = ArgT;
+  using Ret = RetT;
+};
+
+}  // namespace internal
+
+// Base class for generated IR-to-AST converters. Tracks the active recursion
+// depth during traversal so deeply nested IR returns `ResourceExhaustedError`
+// instead of overflowing the stack.
+class IrToAst {
+ public:
+  explicit IrToAst(std::optional<int> max_recursion_depth = std::nullopt)
+      : max_recursion_depth_(max_recursion_depth) {}
+
+  std::optional<int> max_recursion_depth() const {
+    return max_recursion_depth_;
+  }
+
+ protected:
+  template <auto Visit>
+  auto MakeOpConverter() {
+    using Traits = internal::MemberVisitTraits<decltype(Visit)>;
+    using Derived = typename Traits::Class;
+    using OpT = typename Traits::Arg;
+    using T = typename Traits::Ret;
+    return ToOpConverter<OpT, T>([this](OpT op) -> absl::StatusOr<T> {
+      if (max_recursion_depth_.has_value() &&
+          current_depth_ >= *max_recursion_depth_) {
+        return MakeRecursionDepthError();
+      }
+      ScopedDepth depth(current_depth_);
+      return (static_cast<Derived*>(this)->*Visit)(op);
+    });
+  }
+
+  template <auto Visit>
+  auto MakeAttrConverter() {
+    using Traits = internal::MemberVisitTraits<decltype(Visit)>;
+    using Derived = typename Traits::Class;
+    using AttrT = typename Traits::Arg;
+    using T = typename Traits::Ret;
+    return ToAttrConverter<AttrT, T>([this](AttrT attr) -> absl::StatusOr<T> {
+      return (static_cast<Derived*>(this)->*Visit)(attr);
+    });
+  }
+
+ private:
+  struct ScopedDepth {
+    int& depth;
+    explicit ScopedDepth(int& depth) : depth(depth) { ++depth; }
+    ~ScopedDepth() { --depth; }
+  };
+
+  ABSL_ATTRIBUTE_NOINLINE absl::Status MakeRecursionDepthError() const {
+    if (*max_recursion_depth_ < 0) {
+      return absl::InvalidArgumentError(absl::StrFormat(
+          "max_recursion_depth must be non-negative, got %d.",
+          *max_recursion_depth_));
+    }
+    return absl::ResourceExhaustedError(absl::StrFormat(
+        "IR exceeded recursion depth limit. Depth: %d, limit: %d",
+        current_depth_ + 1, *max_recursion_depth_));
+  }
+
+  std::optional<int> max_recursion_depth_;
+  int current_depth_ = 0;
+};
 
 }  // namespace maldoca
 

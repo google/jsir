@@ -36,7 +36,7 @@ module {
   TestIrConversion<LiOptionalList, LiirOptionalListOp, LiirDialect, AstToLiir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToLiir::VisitOptionalList,
-      .ir_to_ast_visit = &LiirToAst::VisitOptionalList,
+      .ir_to_ast_visit = MakeIrToAstVisit(&LiirToAst::VisitOptionalList),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -60,7 +60,7 @@ module {
   TestIrConversion<LiOptionalList, LiirOptionalListOp, LiirDialect, AstToLiir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToLiir::VisitOptionalList,
-      .ir_to_ast_visit = &LiirToAst::VisitOptionalList,
+      .ir_to_ast_visit = MakeIrToAstVisit(&LiirToAst::VisitOptionalList),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -89,7 +89,7 @@ module {
                    AstToLiir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToLiir::VisitListOfVariant,
-      .ir_to_ast_visit = &LiirToAst::VisitListOfVariant,
+      .ir_to_ast_visit = MakeIrToAstVisit(&LiirToAst::VisitListOfVariant),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -116,7 +116,7 @@ TEST(ConversionTest, DISABLED_ListOfOptional) {
                    AstToLiir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToLiir::VisitListOfOptional,
-      .ir_to_ast_visit = &LiirToAst::VisitListOfOptional,
+      .ir_to_ast_visit = MakeIrToAstVisit(&LiirToAst::VisitListOfOptional),
       .expected_ir_dump = kExpectedIr,
   });
 }

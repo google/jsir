@@ -83,7 +83,7 @@ LiirToAst::VisitSimpleList(LiirSimpleListOp op) {
       Convert(
           op.getOperations(),
           List(
-              ToOpConverter(VisitClass1)
+              MakeOpConverter<&LiirToAst::VisitClass1>()
           )
       )
   );
@@ -130,7 +130,7 @@ LiirToAst::VisitListOfOptional(LiirListOfOptionalOp op) {
           op.getOperations(),
           List(
               Nullable<LiirNoneOp>(
-                  ToOpConverter(VisitClass1)
+                  MakeOpConverter<&LiirToAst::VisitClass1>()
               )
           )
       )
@@ -161,8 +161,8 @@ LiirToAst::VisitListOfVariant(LiirListOfVariantOp op) {
           op.getOperations(),
           List(
               OpVariant(
-                  ToOpConverter(VisitClass1),
-                  ToOpConverter(VisitClass2)
+                  MakeOpConverter<&LiirToAst::VisitClass1>(),
+                  MakeOpConverter<&LiirToAst::VisitClass2>()
               )
           )
       )
@@ -237,8 +237,8 @@ LiirToAst::VisitListOfOptionalVariant(LiirListOfOptionalVariantOp op) {
           List(
               Nullable<LiirNoneOp>(
                   OpVariant(
-                      ToOpConverter(VisitClass1),
-                      ToOpConverter(VisitClass2)
+                      MakeOpConverter<&LiirToAst::VisitClass1>(),
+                      MakeOpConverter<&LiirToAst::VisitClass2>()
                   )
               )
           )

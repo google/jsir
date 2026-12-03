@@ -49,7 +49,7 @@ module {
   TestIrConversion<SMember, SirMemberOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitMember,
-      .ir_to_ast_visit = &SirToAst::VisitMember,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitMember),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -81,7 +81,7 @@ module {
   TestIrConversion<SMember, SirMemberOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitMember,
-      .ir_to_ast_visit = &SirToAst::VisitMember,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitMember),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -105,7 +105,7 @@ module {
   TestIrConversion<SProperty, SirPropertyOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitProperty,
-      .ir_to_ast_visit = &SirToAst::VisitProperty,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitProperty),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -129,7 +129,7 @@ module {
   TestIrConversion<SProperty, SirPropertyRefOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitPropertyRef,
-      .ir_to_ast_visit = &SirToAst::VisitPropertyRef,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitPropertyRef),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -169,7 +169,7 @@ module {
   TestIrConversion<SLoop, SirLoopOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitLoop,
-      .ir_to_ast_visit = &SirToAst::VisitLoop,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitLoop),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -208,7 +208,7 @@ module {
   TestIrConversion<SLoop, SirLoopOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitLoop,
-      .ir_to_ast_visit = &SirToAst::VisitLoop,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitLoop),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -242,7 +242,7 @@ module {
   TestIrConversion<SLoop, SirLoopOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitLoop,
-      .ir_to_ast_visit = &SirToAst::VisitLoop,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitLoop),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -266,7 +266,7 @@ module {
   TestIrConversion<SParen, SirParenRefOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitParenRef,
-      .ir_to_ast_visit = &SirToAst::VisitParenRef,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitParenRef),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -295,7 +295,7 @@ module {
   TestIrConversion<SParen, SirParenRefOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitParenRef,
-      .ir_to_ast_visit = &SirToAst::VisitParenRef,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitParenRef),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -320,7 +320,7 @@ module {
   TestIrConversion<SSpecifier, SirSpecifierOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitSpecifier,
-      .ir_to_ast_visit = &SirToAst::VisitSpecifier,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitSpecifier),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -349,7 +349,7 @@ module {
   TestIrConversion<SSpecifier, SirSpecifierOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitSpecifier,
-      .ir_to_ast_visit = &SirToAst::VisitSpecifier,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitSpecifier),
       .expected_ir_dump = kExpectedIr,
   });
 }
@@ -372,7 +372,7 @@ module {
   TestIrConversion<SSpecifier, SirSpecifierOp, SirDialect, AstToSir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToSir::VisitSpecifier,
-      .ir_to_ast_visit = &SirToAst::VisitSpecifier,
+      .ir_to_ast_visit = MakeIrToAstVisit(&SirToAst::VisitSpecifier),
       .expected_ir_dump = kExpectedIr,
   });
 }

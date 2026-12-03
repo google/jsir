@@ -123,8 +123,8 @@ VirToAst::VisitNode(VirNodeOp op) {
       Convert(
           op.getSimpleVariantClass(),
           OpVariant(
-              ToOpConverter(VisitDerivedClass1),
-              ToOpConverter(VisitDerivedClass2)
+              MakeOpConverter<&VirToAst::VisitDerivedClass1>(),
+              MakeOpConverter<&VirToAst::VisitDerivedClass2>()
           )
       )
   );
@@ -134,8 +134,8 @@ VirToAst::VisitNode(VirNodeOp op) {
           op.getNullableVariantClass(),
           Nullable<VirNoneOp>(
               OpVariant(
-                  ToOpConverter(VisitDerivedClass1),
-                  ToOpConverter(VisitDerivedClass2)
+                  MakeOpConverter<&VirToAst::VisitDerivedClass1>(),
+                  MakeOpConverter<&VirToAst::VisitDerivedClass2>()
               )
           )
       )
@@ -146,8 +146,8 @@ VirToAst::VisitNode(VirNodeOp op) {
           op.getOptionalVariantClass(),
           Nullable<VirNoneOp>(
               OpVariant(
-                  ToOpConverter(VisitDerivedClass1),
-                  ToOpConverter(VisitDerivedClass2)
+                  MakeOpConverter<&VirToAst::VisitDerivedClass1>(),
+                  MakeOpConverter<&VirToAst::VisitDerivedClass2>()
               )
           )
       )

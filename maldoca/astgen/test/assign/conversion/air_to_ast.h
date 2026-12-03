@@ -19,23 +19,26 @@
 
 #include "mlir/IR/Operation.h"
 #include "absl/status/statusor.h"
+#include "maldoca/astgen/ir_to_ast_util.h"
 #include "maldoca/astgen/test/assign/ast.generated.h"
 #include "maldoca/astgen/test/assign/ir.h"
 
 namespace maldoca {
 
-class AirToAst {
+class AirToAst : public IrToAst {
  public:
-  static absl::StatusOr<std::unique_ptr<AExpression>> VisitExpression(
+  using IrToAst::IrToAst;
+
+  absl::StatusOr<std::unique_ptr<AExpression>> VisitExpression(
       AirExpressionOpInterface op);
 
-  static absl::StatusOr<std::unique_ptr<AIdentifier>> VisitIdentifier(
+  absl::StatusOr<std::unique_ptr<AIdentifier>> VisitIdentifier(
       AirIdentifierOp op);
 
-  static absl::StatusOr<std::unique_ptr<AIdentifier>> VisitIdentifierRef(
+  absl::StatusOr<std::unique_ptr<AIdentifier>> VisitIdentifierRef(
       AirIdentifierRefOp op);
 
-  static absl::StatusOr<std::unique_ptr<AAssignment>> VisitAssignment(
+  absl::StatusOr<std::unique_ptr<AAssignment>> VisitAssignment(
       AirAssignmentOp op);
 
   template <typename T, typename... Args>

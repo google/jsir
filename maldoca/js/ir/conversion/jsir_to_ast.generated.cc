@@ -159,7 +159,7 @@ JsirToAst::VisitDirective(JsirDirectiveOp op) {
       auto value,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitDirectiveLiteral)
+          MakeOpConverter<&JsirToAst::VisitDirectiveLiteral>()
       )
   );
   return Create<JsDirective>(
@@ -174,7 +174,7 @@ JsirToAst::VisitProgram(JsirProgramOp op) {
       Convert(
           op.getInterpreterAttr(),
           Nullable(
-              ToAttrConverter(VisitInterpreterDirectiveAttr)
+              MakeAttrConverter<&JsirToAst::VisitInterpreterDirectiveAttr>()
           )
       )
   );
@@ -191,7 +191,7 @@ JsirToAst::VisitProgram(JsirProgramOp op) {
           op.getBody(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitProgramBodyElement)
+                  MakeOpConverter<&JsirToAst::VisitProgramBodyElement>()
               )
           )
       )
@@ -202,7 +202,7 @@ JsirToAst::VisitProgram(JsirProgramOp op) {
           op.getDirectives(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitDirective)
+                  MakeOpConverter<&JsirToAst::VisitDirective>()
               )
           )
       )
@@ -222,7 +222,7 @@ JsirToAst::VisitFile(JsirFileOp op) {
       Convert(
           op.getProgram(),
           StmtRegion(
-              ToOpConverter(VisitProgram)
+              MakeOpConverter<&JsirToAst::VisitProgram>()
           )
       )
   );
@@ -232,7 +232,7 @@ JsirToAst::VisitFile(JsirFileOp op) {
           op.getCommentsAttr(),
           Nullable(
               List(
-                  ToAttrConverter(VisitCommentAttr)
+                  MakeAttrConverter<&JsirToAst::VisitCommentAttr>()
               )
           )
       )
@@ -439,7 +439,7 @@ JsirToAst::VisitPrivateName(JsirPrivateNameOp op) {
       auto id,
       Convert(
           op.getIdAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
       )
   );
   return Create<JsPrivateName>(
@@ -650,7 +650,7 @@ JsirToAst::VisitBlockStatement(JshirBlockStatementOp op) {
           op.getBody(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitStatement)
+                  MakeOpConverter<&JsirToAst::VisitStatement>()
               )
           )
       )
@@ -661,7 +661,7 @@ JsirToAst::VisitBlockStatement(JshirBlockStatementOp op) {
           op.getDirectives(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitDirective)
+                  MakeOpConverter<&JsirToAst::VisitDirective>()
               )
           )
       )
@@ -678,7 +678,7 @@ JsirToAst::VisitExpressionStatement(JsirExpressionStatementOp op) {
       auto expression,
       Convert(
           op.getExpression(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   return Create<JsExpressionStatement>(
@@ -704,7 +704,7 @@ JsirToAst::VisitWithStatement(JshirWithStatementOp op) {
       auto object,
       Convert(
           op.getObject(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -712,7 +712,7 @@ JsirToAst::VisitWithStatement(JshirWithStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>()
           )
       )
   );
@@ -729,7 +729,7 @@ JsirToAst::VisitReturnStatement(JsirReturnStatementOp op) {
       Convert(
           op.getArgument(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -744,7 +744,7 @@ JsirToAst::VisitLabeledStatement(JshirLabeledStatementOp op) {
       auto label,
       Convert(
           op.getLabelAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -752,7 +752,7 @@ JsirToAst::VisitLabeledStatement(JshirLabeledStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>()
           )
       )
   );
@@ -769,7 +769,7 @@ JsirToAst::VisitBreakStatement(JshirBreakStatementOp op) {
       Convert(
           op.getLabelAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -785,7 +785,7 @@ JsirToAst::VisitContinueStatement(JshirContinueStatementOp op) {
       Convert(
           op.getLabelAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -800,7 +800,7 @@ JsirToAst::VisitIfStatement(JshirIfStatementOp op) {
       auto test,
       Convert(
           op.getTest(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -808,7 +808,7 @@ JsirToAst::VisitIfStatement(JshirIfStatementOp op) {
       Convert(
           op.getConsequent(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>()
           )
       )
   );
@@ -818,7 +818,7 @@ JsirToAst::VisitIfStatement(JshirIfStatementOp op) {
           op.getAlternate(),
           Nullable(
               StmtRegion(
-                  ToOpConverter(VisitStatement)
+                  MakeOpConverter<&JsirToAst::VisitStatement>()
               )
           )
       )
@@ -838,7 +838,7 @@ JsirToAst::VisitSwitchCase(JshirSwitchCaseOp op) {
           op.getTest(),
           Nullable(
               ExprRegion<JsirExprRegionEndOp>(
-                  ToOpConverter(VisitExpression)
+                  MakeOpConverter<&JsirToAst::VisitExpression>()
               )
           )
       )
@@ -849,7 +849,7 @@ JsirToAst::VisitSwitchCase(JshirSwitchCaseOp op) {
           op.getConsequent(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitStatement)
+                  MakeOpConverter<&JsirToAst::VisitStatement>()
               )
           )
       )
@@ -866,7 +866,7 @@ JsirToAst::VisitSwitchStatement(JshirSwitchStatementOp op) {
       auto discriminant,
       Convert(
           op.getDiscriminant(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -875,7 +875,7 @@ JsirToAst::VisitSwitchStatement(JshirSwitchStatementOp op) {
           op.getCases(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitSwitchCase)
+                  MakeOpConverter<&JsirToAst::VisitSwitchCase>()
               )
           )
       )
@@ -892,7 +892,7 @@ JsirToAst::VisitThrowStatement(JsirThrowStatementOp op) {
       auto argument,
       Convert(
           op.getArgument(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   return Create<JsThrowStatement>(
@@ -907,7 +907,7 @@ JsirToAst::VisitCatchClause(JshirCatchClauseOp op) {
       Convert(
           op.getParam(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitPatternRef)
+              MakeOpConverter<&JsirToAst::VisitPatternRef>()
           )
       )
   );
@@ -916,7 +916,7 @@ JsirToAst::VisitCatchClause(JshirCatchClauseOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>()
           )
       )
   );
@@ -933,7 +933,7 @@ JsirToAst::VisitTryStatement(JshirTryStatementOp op) {
       Convert(
           op.getBlock(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>()
           )
       )
   );
@@ -943,7 +943,7 @@ JsirToAst::VisitTryStatement(JshirTryStatementOp op) {
           op.getHandler(),
           Nullable(
               StmtRegion(
-                  ToOpConverter(VisitCatchClause)
+                  MakeOpConverter<&JsirToAst::VisitCatchClause>()
               )
           )
       )
@@ -954,7 +954,7 @@ JsirToAst::VisitTryStatement(JshirTryStatementOp op) {
           op.getFinalizer(),
           Nullable(
               StmtRegion(
-                  ToOpConverter(VisitBlockStatement)
+                  MakeOpConverter<&JsirToAst::VisitBlockStatement>()
               )
           )
       )
@@ -973,7 +973,7 @@ JsirToAst::VisitWhileStatement(JshirWhileStatementOp op) {
       Convert(
           op.getTest(),
           ExprRegion<JsirExprRegionEndOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -982,7 +982,7 @@ JsirToAst::VisitWhileStatement(JshirWhileStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>()
           )
       )
   );
@@ -999,7 +999,7 @@ JsirToAst::VisitDoWhileStatement(JshirDoWhileStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>()
           )
       )
   );
@@ -1008,7 +1008,7 @@ JsirToAst::VisitDoWhileStatement(JshirDoWhileStatementOp op) {
       Convert(
           op.getTest(),
           ExprRegion<JsirExprRegionEndOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -1042,7 +1042,7 @@ JsirToAst::VisitVariableDeclarator(JsirVariableDeclaratorOp op) {
       auto id,
       Convert(
           op.getId(),
-          ToOpConverter(VisitLValRef)
+          MakeOpConverter<&JsirToAst::VisitLValRef>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -1050,7 +1050,7 @@ JsirToAst::VisitVariableDeclarator(JsirVariableDeclaratorOp op) {
       Convert(
           op.getInit(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -1068,7 +1068,7 @@ JsirToAst::VisitVariableDeclaration(JsirVariableDeclarationOp op) {
           op.getDeclarations(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitVariableDeclarator)
+                  MakeOpConverter<&JsirToAst::VisitVariableDeclarator>()
               )
           )
       )
@@ -1095,7 +1095,7 @@ JsirToAst::VisitForStatement(JshirForStatementOp op) {
         Convert(
             op.getInitDeclaration(),
             StmtRegion(
-                ToOpConverter(VisitVariableDeclaration)
+                MakeOpConverter<&JsirToAst::VisitVariableDeclaration>()
             )
         )
     );
@@ -1107,7 +1107,7 @@ JsirToAst::VisitForStatement(JshirForStatementOp op) {
         Convert(
             op.getInitExpression(),
             ExprRegion<JsirExprRegionEndOp>(
-                ToOpConverter(VisitExpression)
+                MakeOpConverter<&JsirToAst::VisitExpression>()
             )
         )
     );
@@ -1119,7 +1119,7 @@ JsirToAst::VisitForStatement(JshirForStatementOp op) {
           op.getTest(),
           Nullable(
               ExprRegion<JsirExprRegionEndOp>(
-                  ToOpConverter(VisitExpression)
+                  MakeOpConverter<&JsirToAst::VisitExpression>()
               )
           )
       )
@@ -1130,7 +1130,7 @@ JsirToAst::VisitForStatement(JshirForStatementOp op) {
           op.getUpdate(),
           Nullable(
               ExprRegion<JsirExprRegionEndOp>(
-                  ToOpConverter(VisitExpression)
+                  MakeOpConverter<&JsirToAst::VisitExpression>()
               )
           )
       )
@@ -1140,7 +1140,7 @@ JsirToAst::VisitForStatement(JshirForStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>()
           )
       )
   );
@@ -1161,7 +1161,7 @@ JsirToAst::VisitForInStatement(JshirForInStatementOp op) {
         Convert(
             op.getLeftDeclaration(),
             StmtRegion(
-                ToOpConverter(VisitVariableDeclaration)
+                MakeOpConverter<&JsirToAst::VisitVariableDeclaration>()
             )
         )
     );
@@ -1172,7 +1172,7 @@ JsirToAst::VisitForInStatement(JshirForInStatementOp op) {
         auto left_lval_ast,
         Convert(
             op.getLeftLval(),
-            ToOpConverter(VisitLValRef)
+            MakeOpConverter<&JsirToAst::VisitLValRef>()
         )
     );
     left.emplace(std::in_place_index<1>, std::move(left_lval_ast));
@@ -1184,7 +1184,7 @@ JsirToAst::VisitForInStatement(JshirForInStatementOp op) {
       auto right,
       Convert(
           op.getRight(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -1192,7 +1192,7 @@ JsirToAst::VisitForInStatement(JshirForInStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>()
           )
       )
   );
@@ -1212,7 +1212,7 @@ JsirToAst::VisitForOfStatement(JshirForOfStatementOp op) {
         Convert(
             op.getLeftDeclaration(),
             StmtRegion(
-                ToOpConverter(VisitVariableDeclaration)
+                MakeOpConverter<&JsirToAst::VisitVariableDeclaration>()
             )
         )
     );
@@ -1223,7 +1223,7 @@ JsirToAst::VisitForOfStatement(JshirForOfStatementOp op) {
         auto left_lval_ast,
         Convert(
             op.getLeftLval(),
-            ToOpConverter(VisitLValRef)
+            MakeOpConverter<&JsirToAst::VisitLValRef>()
         )
     );
     left.emplace(std::in_place_index<1>, std::move(left_lval_ast));
@@ -1235,7 +1235,7 @@ JsirToAst::VisitForOfStatement(JshirForOfStatementOp op) {
       auto right,
       Convert(
           op.getRight(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -1243,7 +1243,7 @@ JsirToAst::VisitForOfStatement(JshirForOfStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>()
           )
       )
   );
@@ -1269,7 +1269,7 @@ JsirToAst::VisitFunctionDeclaration(JsirFunctionDeclarationOp op) {
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -1279,7 +1279,7 @@ JsirToAst::VisitFunctionDeclaration(JsirFunctionDeclarationOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>()
               )
           )
       )
@@ -1303,7 +1303,7 @@ JsirToAst::VisitFunctionDeclaration(JsirFunctionDeclarationOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>()
           )
       )
   );
@@ -1341,7 +1341,7 @@ JsirToAst::VisitArrowFunctionExpression(JsirArrowFunctionExpressionOp op) {
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -1351,7 +1351,7 @@ JsirToAst::VisitArrowFunctionExpression(JsirArrowFunctionExpressionOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>()
               )
           )
       )
@@ -1377,7 +1377,7 @@ JsirToAst::VisitArrowFunctionExpression(JsirArrowFunctionExpressionOp op) {
         Convert(
             op.getBodyStatement(),
             StmtRegion(
-                ToOpConverter(VisitBlockStatement)
+                MakeOpConverter<&JsirToAst::VisitBlockStatement>()
             )
         )
     );
@@ -1389,7 +1389,7 @@ JsirToAst::VisitArrowFunctionExpression(JsirArrowFunctionExpressionOp op) {
         Convert(
             op.getBodyExpression(),
             ExprRegion<JsirExprRegionEndOp>(
-                ToOpConverter(VisitExpression)
+                MakeOpConverter<&JsirToAst::VisitExpression>()
             )
         )
     );
@@ -1414,7 +1414,7 @@ JsirToAst::VisitYieldExpression(JsirYieldExpressionOp op) {
       Convert(
           op.getArgument(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -1438,7 +1438,7 @@ JsirToAst::VisitAwaitExpression(JsirAwaitExpressionOp op) {
       Convert(
           op.getArgument(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -1453,7 +1453,7 @@ JsirToAst::VisitSpreadElement(JsirSpreadElementOp op) {
       auto argument,
       Convert(
           op.getArgument(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   return Create<JsSpreadElement>(
@@ -1470,8 +1470,8 @@ JsirToAst::VisitArrayExpression(JsirArrayExpressionOp op) {
           List(
               Nullable<JsirNoneOp>(
                   OpVariant(
-                      ToOpConverter(VisitExpression),
-                      ToOpConverter(VisitSpreadElement)
+                      MakeOpConverter<&JsirToAst::VisitExpression>(),
+                      MakeOpConverter<&JsirToAst::VisitSpreadElement>()
                   )
               )
           )
@@ -1509,7 +1509,7 @@ JsirToAst::VisitObjectProperty(JsirObjectPropertyOp op) {
         key,
         Convert(
             op.getComputedKey(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&JsirToAst::VisitExpression>()
         )
     );
   } else {
@@ -1526,7 +1526,7 @@ JsirToAst::VisitObjectProperty(JsirObjectPropertyOp op) {
       auto value_ir,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(auto value, (DynCastAstNode<std::variant<std::unique_ptr<JsExpression>, std::unique_ptr<JsPattern>>>(std::move(value_ir))));
@@ -1565,7 +1565,7 @@ JsirToAst::VisitObjectPropertyRef(JsirObjectPropertyRefOp op) {
         key,
         Convert(
             op.getComputedKey(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&JsirToAst::VisitExpression>()
         )
     );
   } else {
@@ -1582,7 +1582,7 @@ JsirToAst::VisitObjectPropertyRef(JsirObjectPropertyRefOp op) {
       auto value_ir,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitPatternRef)
+          MakeOpConverter<&JsirToAst::VisitPatternRef>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(auto value, (DynCastAstNode<std::variant<std::unique_ptr<JsExpression>, std::unique_ptr<JsPattern>>>(std::move(value_ir))));
@@ -1621,7 +1621,7 @@ JsirToAst::VisitObjectMethod(JsirObjectMethodOp op) {
         key,
         Convert(
             op.getComputedKey(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&JsirToAst::VisitExpression>()
         )
     );
   } else {
@@ -1632,7 +1632,7 @@ JsirToAst::VisitObjectMethod(JsirObjectMethodOp op) {
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -1642,7 +1642,7 @@ JsirToAst::VisitObjectMethod(JsirObjectMethodOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>()
               )
           )
       )
@@ -1666,7 +1666,7 @@ JsirToAst::VisitObjectMethod(JsirObjectMethodOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>()
           )
       )
   );
@@ -1698,9 +1698,9 @@ JsirToAst::VisitObjectExpression(JsirObjectExpressionOp op) {
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
                   OpVariant(
-                      ToOpConverter(VisitObjectProperty),
-                      ToOpConverter(VisitObjectMethod),
-                      ToOpConverter(VisitSpreadElement)
+                      MakeOpConverter<&JsirToAst::VisitObjectProperty>(),
+                      MakeOpConverter<&JsirToAst::VisitObjectMethod>(),
+                      MakeOpConverter<&JsirToAst::VisitSpreadElement>()
                   )
               )
           )
@@ -1718,7 +1718,7 @@ JsirToAst::VisitFunctionExpression(JsirFunctionExpressionOp op) {
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -1728,7 +1728,7 @@ JsirToAst::VisitFunctionExpression(JsirFunctionExpressionOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>()
               )
           )
       )
@@ -1752,7 +1752,7 @@ JsirToAst::VisitFunctionExpression(JsirFunctionExpressionOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>()
           )
       )
   );
@@ -1785,7 +1785,7 @@ JsirToAst::VisitUnaryExpression(JsirUnaryExpressionOp op) {
       auto argument,
       Convert(
           op.getArgument(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   return Create<JsUnaryExpression>(
@@ -1808,7 +1808,7 @@ JsirToAst::VisitUpdateExpression(JsirUpdateExpressionOp op) {
       auto argument,
       Convert(
           op.getArgument(),
-          ToOpConverter(VisitLValRef)
+          MakeOpConverter<&JsirToAst::VisitLValRef>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -1839,8 +1839,8 @@ JsirToAst::VisitBinaryExpression(JsirBinaryExpressionOp op) {
       Convert(
           op.getLeft(),
           OpVariant(
-              ToOpConverter(VisitExpression),
-              ToOpConverter(VisitPrivateName)
+              MakeOpConverter<&JsirToAst::VisitExpression>(),
+              MakeOpConverter<&JsirToAst::VisitPrivateName>()
           )
       )
   );
@@ -1848,7 +1848,7 @@ JsirToAst::VisitBinaryExpression(JsirBinaryExpressionOp op) {
       auto right,
       Convert(
           op.getRight(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   return Create<JsBinaryExpression>(
@@ -1871,14 +1871,14 @@ JsirToAst::VisitAssignmentExpression(JsirAssignmentExpressionOp op) {
       auto left,
       Convert(
           op.getLeft(),
-          ToOpConverter(VisitLValRef)
+          MakeOpConverter<&JsirToAst::VisitLValRef>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
       auto right,
       Convert(
           op.getRight(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   return Create<JsAssignmentExpression>(
@@ -1901,7 +1901,7 @@ JsirToAst::VisitLogicalExpression(JshirLogicalExpressionOp op) {
       auto left,
       Convert(
           op.getLeft(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -1909,7 +1909,7 @@ JsirToAst::VisitLogicalExpression(JshirLogicalExpressionOp op) {
       Convert(
           op.getRight(),
           ExprRegion<JsirExprRegionEndOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -1927,8 +1927,8 @@ JsirToAst::VisitMemberExpression(JsirMemberExpressionOp op) {
       Convert(
           op.getObject(),
           OpVariant(
-              ToOpConverter(VisitExpression),
-              ToOpConverter(VisitSuper)
+              MakeOpConverter<&JsirToAst::VisitExpression>(),
+              MakeOpConverter<&JsirToAst::VisitSuper>()
           )
       )
   );
@@ -1952,8 +1952,8 @@ JsirToAst::VisitMemberExpression(JsirMemberExpressionOp op) {
         Convert(
             op.getComputedProperty(),
             OpVariant(
-                ToOpConverter(VisitExpression),
-                ToOpConverter(VisitPrivateName)
+                MakeOpConverter<&JsirToAst::VisitExpression>(),
+                MakeOpConverter<&JsirToAst::VisitPrivateName>()
             )
         )
     );
@@ -1974,8 +1974,8 @@ JsirToAst::VisitMemberExpressionRef(JsirMemberExpressionRefOp op) {
       Convert(
           op.getObject(),
           OpVariant(
-              ToOpConverter(VisitExpression),
-              ToOpConverter(VisitSuper)
+              MakeOpConverter<&JsirToAst::VisitExpression>(),
+              MakeOpConverter<&JsirToAst::VisitSuper>()
           )
       )
   );
@@ -1999,8 +1999,8 @@ JsirToAst::VisitMemberExpressionRef(JsirMemberExpressionRefOp op) {
         Convert(
             op.getComputedProperty(),
             OpVariant(
-                ToOpConverter(VisitExpression),
-                ToOpConverter(VisitPrivateName)
+                MakeOpConverter<&JsirToAst::VisitExpression>(),
+                MakeOpConverter<&JsirToAst::VisitPrivateName>()
             )
         )
     );
@@ -2020,7 +2020,7 @@ JsirToAst::VisitOptionalMemberExpression(JsirOptionalMemberExpressionOp op) {
       auto object,
       Convert(
           op.getObject(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   std::variant<std::unique_ptr<JsExpression>, std::unique_ptr<JsPrivateName>> property;
@@ -2043,8 +2043,8 @@ JsirToAst::VisitOptionalMemberExpression(JsirOptionalMemberExpressionOp op) {
         Convert(
             op.getComputedProperty(),
             OpVariant(
-                ToOpConverter(VisitExpression),
-                ToOpConverter(VisitPrivateName)
+                MakeOpConverter<&JsirToAst::VisitExpression>(),
+                MakeOpConverter<&JsirToAst::VisitPrivateName>()
             )
         )
     );
@@ -2072,7 +2072,7 @@ JsirToAst::VisitConditionalExpression(JshirConditionalExpressionOp op) {
       auto test,
       Convert(
           op.getTest(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -2080,7 +2080,7 @@ JsirToAst::VisitConditionalExpression(JshirConditionalExpressionOp op) {
       Convert(
           op.getAlternate(),
           ExprRegion<JsirExprRegionEndOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -2089,7 +2089,7 @@ JsirToAst::VisitConditionalExpression(JshirConditionalExpressionOp op) {
       Convert(
           op.getConsequent(),
           ExprRegion<JsirExprRegionEndOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -2107,9 +2107,9 @@ JsirToAst::VisitCallExpression(JsirCallExpressionOp op) {
       Convert(
           op.getCallee(),
           OpVariant(
-              ToOpConverter(VisitExpression),
-              ToOpConverter(VisitSuper),
-              ToOpConverter(VisitImport)
+              MakeOpConverter<&JsirToAst::VisitExpression>(),
+              MakeOpConverter<&JsirToAst::VisitSuper>(),
+              MakeOpConverter<&JsirToAst::VisitImport>()
           )
       )
   );
@@ -2119,8 +2119,8 @@ JsirToAst::VisitCallExpression(JsirCallExpressionOp op) {
           op.getArguments(),
           List(
               OpVariant(
-                  ToOpConverter(VisitExpression),
-                  ToOpConverter(VisitSpreadElement)
+                  MakeOpConverter<&JsirToAst::VisitExpression>(),
+                  MakeOpConverter<&JsirToAst::VisitSpreadElement>()
               )
           )
       )
@@ -2137,7 +2137,7 @@ JsirToAst::VisitOptionalCallExpression(JsirOptionalCallExpressionOp op) {
       auto callee,
       Convert(
           op.getCallee(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -2146,8 +2146,8 @@ JsirToAst::VisitOptionalCallExpression(JsirOptionalCallExpressionOp op) {
           op.getArguments(),
           List(
               OpVariant(
-                  ToOpConverter(VisitExpression),
-                  ToOpConverter(VisitSpreadElement)
+                  MakeOpConverter<&JsirToAst::VisitExpression>(),
+                  MakeOpConverter<&JsirToAst::VisitSpreadElement>()
               )
           )
       )
@@ -2173,9 +2173,9 @@ JsirToAst::VisitNewExpression(JsirNewExpressionOp op) {
       Convert(
           op.getCallee(),
           OpVariant(
-              ToOpConverter(VisitExpression),
-              ToOpConverter(VisitSuper),
-              ToOpConverter(VisitImport)
+              MakeOpConverter<&JsirToAst::VisitExpression>(),
+              MakeOpConverter<&JsirToAst::VisitSuper>(),
+              MakeOpConverter<&JsirToAst::VisitImport>()
           )
       )
   );
@@ -2185,8 +2185,8 @@ JsirToAst::VisitNewExpression(JsirNewExpressionOp op) {
           op.getArguments(),
           List(
               OpVariant(
-                  ToOpConverter(VisitExpression),
-                  ToOpConverter(VisitSpreadElement)
+                  MakeOpConverter<&JsirToAst::VisitExpression>(),
+                  MakeOpConverter<&JsirToAst::VisitSpreadElement>()
               )
           )
       )
@@ -2204,7 +2204,7 @@ JsirToAst::VisitSequenceExpression(JsirSequenceExpressionOp op) {
       Convert(
           op.getExpressions(),
           List(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -2219,7 +2219,7 @@ JsirToAst::VisitParenthesizedExpression(JsirParenthesizedExpressionOp op) {
       auto expression,
       Convert(
           op.getExpression(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   return Create<JsParenthesizedExpression>(
@@ -2234,8 +2234,8 @@ JsirToAst::VisitParenthesizedExpressionRef(JsirParenthesizedExpressionRefOp op) 
       Convert(
           op.getExpression(),
           OpVariant(
-              ToOpConverter(VisitLValRef),
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitLValRef>(),
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -2282,7 +2282,7 @@ JsirToAst::VisitTemplateElement(JsirTemplateElementOp op) {
       auto value,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitTemplateElementValue)
+          MakeOpConverter<&JsirToAst::VisitTemplateElementValue>()
       )
   );
   return Create<JsTemplateElement>(
@@ -2298,7 +2298,7 @@ JsirToAst::VisitTemplateLiteral(JsirTemplateLiteralOp op) {
       Convert(
           op.getQuasis(),
           List(
-              ToOpConverter(VisitTemplateElement)
+              MakeOpConverter<&JsirToAst::VisitTemplateElement>()
           )
       )
   );
@@ -2307,7 +2307,7 @@ JsirToAst::VisitTemplateLiteral(JsirTemplateLiteralOp op) {
       Convert(
           op.getExpressions(),
           List(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -2323,14 +2323,14 @@ JsirToAst::VisitTaggedTemplateExpression(JsirTaggedTemplateExpressionOp op) {
       auto tag,
       Convert(
           op.getTag(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
       auto quasi,
       Convert(
           op.getQuasi(),
-          ToOpConverter(VisitTemplateLiteral)
+          MakeOpConverter<&JsirToAst::VisitTemplateLiteral>()
       )
   );
   return Create<JsTaggedTemplateExpression>(
@@ -2345,7 +2345,7 @@ JsirToAst::VisitRestElementRef(JsirRestElementRefOp op) {
       auto argument,
       Convert(
           op.getArgument(),
-          ToOpConverter(VisitLValRef)
+          MakeOpConverter<&JsirToAst::VisitLValRef>()
       )
   );
   return Create<JsRestElement>(
@@ -2362,8 +2362,8 @@ JsirToAst::VisitObjectPatternRef(JsirObjectPatternRefOp op) {
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
                   OpVariant(
-                      ToOpConverter(VisitObjectPropertyRef),
-                      ToOpConverter(VisitRestElementRef)
+                      MakeOpConverter<&JsirToAst::VisitObjectPropertyRef>(),
+                      MakeOpConverter<&JsirToAst::VisitRestElementRef>()
                   )
               )
           )
@@ -2382,7 +2382,7 @@ JsirToAst::VisitArrayPatternRef(JsirArrayPatternRefOp op) {
           op.getElements(),
           List(
               Nullable<JsirNoneOp>(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>()
               )
           )
       )
@@ -2398,14 +2398,14 @@ JsirToAst::VisitAssignmentPatternRef(JsirAssignmentPatternRefOp op) {
       auto left,
       Convert(
           op.getLeft(),
-          ToOpConverter(VisitPatternRef)
+          MakeOpConverter<&JsirToAst::VisitPatternRef>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
       auto right,
       Convert(
           op.getRight(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>()
       )
   );
   return Create<JsAssignmentPattern>(
@@ -2421,7 +2421,7 @@ JsirToAst::VisitClassMethod(JsirClassMethodOp op) {
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -2431,7 +2431,7 @@ JsirToAst::VisitClassMethod(JsirClassMethodOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>()
               )
           )
       )
@@ -2455,7 +2455,7 @@ JsirToAst::VisitClassMethod(JsirClassMethodOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>()
           )
       )
   );
@@ -2484,7 +2484,7 @@ JsirToAst::VisitClassMethod(JsirClassMethodOp op) {
         key,
         Convert(
             op.getComputedKey(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&JsirToAst::VisitExpression>()
         )
     );
   } else {
@@ -2524,7 +2524,7 @@ JsirToAst::VisitClassPrivateMethod(JsirClassPrivateMethodOp op) {
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -2534,7 +2534,7 @@ JsirToAst::VisitClassPrivateMethod(JsirClassPrivateMethodOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>()
               )
           )
       )
@@ -2558,7 +2558,7 @@ JsirToAst::VisitClassPrivateMethod(JsirClassPrivateMethodOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>()
           )
       )
   );
@@ -2566,7 +2566,7 @@ JsirToAst::VisitClassPrivateMethod(JsirClassPrivateMethodOp op) {
       auto key,
       Convert(
           op.getKeyAttr(),
-          ToAttrConverter(VisitPrivateNameAttr)
+          MakeAttrConverter<&JsirToAst::VisitPrivateNameAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -2632,7 +2632,7 @@ JsirToAst::VisitClassProperty(JsirClassPropertyOp op) {
         key,
         Convert(
             op.getComputedKey(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&JsirToAst::VisitExpression>()
         )
     );
   } else {
@@ -2644,7 +2644,7 @@ JsirToAst::VisitClassProperty(JsirClassPropertyOp op) {
           op.getValue(),
           Nullable(
               ExprRegion<JsirExprRegionEndOp>(
-                  ToOpConverter(VisitExpression)
+                  MakeOpConverter<&JsirToAst::VisitExpression>()
               )
           )
       )
@@ -2670,7 +2670,7 @@ JsirToAst::VisitClassPrivateProperty(JsirClassPrivatePropertyOp op) {
       auto key,
       Convert(
           op.getKeyAttr(),
-          ToAttrConverter(VisitPrivateNameAttr)
+          MakeAttrConverter<&JsirToAst::VisitPrivateNameAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -2679,7 +2679,7 @@ JsirToAst::VisitClassPrivateProperty(JsirClassPrivatePropertyOp op) {
           op.getValue(),
           Nullable(
               ExprRegion<JsirExprRegionEndOp>(
-                  ToOpConverter(VisitExpression)
+                  MakeOpConverter<&JsirToAst::VisitExpression>()
               )
           )
       )
@@ -2706,7 +2706,7 @@ JsirToAst::VisitStaticBlock(JsirStaticBlockOp op) {
           op.getBody(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitStatement)
+                  MakeOpConverter<&JsirToAst::VisitStatement>()
               )
           )
       )
@@ -2725,11 +2725,11 @@ JsirToAst::VisitClassBody(JsirClassBodyOp op) {
           StmtsRegion(
               List(
                   OpVariant(
-                      ToOpConverter(VisitClassMethod),
-                      ToOpConverter(VisitClassPrivateMethod),
-                      ToOpConverter(VisitClassProperty),
-                      ToOpConverter(VisitClassPrivateProperty),
-                      ToOpConverter(VisitStaticBlock)
+                      MakeOpConverter<&JsirToAst::VisitClassMethod>(),
+                      MakeOpConverter<&JsirToAst::VisitClassPrivateMethod>(),
+                      MakeOpConverter<&JsirToAst::VisitClassProperty>(),
+                      MakeOpConverter<&JsirToAst::VisitClassPrivateProperty>(),
+                      MakeOpConverter<&JsirToAst::VisitStaticBlock>()
                   )
               )
           )
@@ -2747,7 +2747,7 @@ JsirToAst::VisitClassDeclaration(JsirClassDeclarationOp op) {
       Convert(
           op.getSuperClass(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -2756,7 +2756,7 @@ JsirToAst::VisitClassDeclaration(JsirClassDeclarationOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitClassBody)
+              MakeOpConverter<&JsirToAst::VisitClassBody>()
           )
       )
   );
@@ -2765,7 +2765,7 @@ JsirToAst::VisitClassDeclaration(JsirClassDeclarationOp op) {
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -2783,7 +2783,7 @@ JsirToAst::VisitClassExpression(JsirClassExpressionOp op) {
       Convert(
           op.getSuperClass(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>()
           )
       )
   );
@@ -2792,7 +2792,7 @@ JsirToAst::VisitClassExpression(JsirClassExpressionOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitClassBody)
+              MakeOpConverter<&JsirToAst::VisitClassBody>()
           )
       )
   );
@@ -2801,7 +2801,7 @@ JsirToAst::VisitClassExpression(JsirClassExpressionOp op) {
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -2818,14 +2818,14 @@ JsirToAst::VisitMetaProperty(JsirMetaPropertyOp op) {
       auto meta,
       Convert(
           op.getMetaAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
       auto property,
       Convert(
           op.getPropertyAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
       )
   );
   return Create<JsMetaProperty>(
@@ -2863,9 +2863,9 @@ JsirToAst::VisitImportDeclaration(JsirImportDeclarationOp op) {
           op.getSpecifiersAttr(),
           List(
               AttrVariant(
-                  ToAttrConverter(VisitImportSpecifierAttr),
-                  ToAttrConverter(VisitImportDefaultSpecifierAttr),
-                  ToAttrConverter(VisitImportNamespaceSpecifierAttr)
+                  MakeAttrConverter<&JsirToAst::VisitImportSpecifierAttr>(),
+                  MakeAttrConverter<&JsirToAst::VisitImportDefaultSpecifierAttr>(),
+                  MakeAttrConverter<&JsirToAst::VisitImportNamespaceSpecifierAttr>()
               )
           )
       )
@@ -2874,7 +2874,7 @@ JsirToAst::VisitImportDeclaration(JsirImportDeclarationOp op) {
       auto source,
       Convert(
           op.getSourceAttr(),
-          ToAttrConverter(VisitStringLiteralAttr)
+          MakeAttrConverter<&JsirToAst::VisitStringLiteralAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -2882,7 +2882,7 @@ JsirToAst::VisitImportDeclaration(JsirImportDeclarationOp op) {
       Convert(
           op.getAssertionsAttr(),
           Nullable(
-              ToAttrConverter(VisitImportAttributeAttr)
+              MakeAttrConverter<&JsirToAst::VisitImportAttributeAttr>()
           )
       )
   );
@@ -2900,8 +2900,8 @@ JsirToAst::VisitExportSpecifier(JsirExportSpecifierOp op) {
       Convert(
           op.getExportedAttr(),
           AttrVariant(
-              ToAttrConverter(VisitIdentifierAttr),
-              ToAttrConverter(VisitStringLiteralAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>(),
+              MakeAttrConverter<&JsirToAst::VisitStringLiteralAttr>()
           )
       )
   );
@@ -2911,8 +2911,8 @@ JsirToAst::VisitExportSpecifier(JsirExportSpecifierOp op) {
           op.getLocal(),
           Nullable<JsirNoneOp>(
               OpVariant(
-                  ToOpConverter(VisitIdentifierRef),
-                  ToOpConverter(VisitStringLiteral)
+                  MakeOpConverter<&JsirToAst::VisitIdentifierRef>(),
+                  MakeOpConverter<&JsirToAst::VisitStringLiteral>()
               )
           )
       )
@@ -2930,8 +2930,8 @@ JsirToAst::VisitExportNamespaceSpecifier(JsirExportNamespaceSpecifierOp op) {
       Convert(
           op.getExportedAttr(),
           AttrVariant(
-              ToAttrConverter(VisitIdentifierAttr),
-              ToAttrConverter(VisitStringLiteralAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>(),
+              MakeAttrConverter<&JsirToAst::VisitStringLiteralAttr>()
           )
       )
   );
@@ -2946,7 +2946,7 @@ JsirToAst::VisitExportDefaultSpecifier(JsirExportDefaultSpecifierOp op) {
       auto exported,
       Convert(
           op.getExportedAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
       )
   );
   return Create<JsExportDefaultSpecifier>(
@@ -2962,7 +2962,7 @@ JsirToAst::VisitExportNamedDeclaration(JsirExportNamedDeclarationOp op) {
           op.getDeclaration(),
           Nullable(
               StmtRegion(
-                  ToOpConverter(VisitDeclaration)
+                  MakeOpConverter<&JsirToAst::VisitDeclaration>()
               )
           )
       )
@@ -2974,9 +2974,9 @@ JsirToAst::VisitExportNamedDeclaration(JsirExportNamedDeclarationOp op) {
           StmtsRegion(
               List(
                   OpVariant(
-                      ToOpConverter(VisitExportSpecifier),
-                      ToOpConverter(VisitExportNamespaceSpecifier),
-                      ToOpConverter(VisitExportDefaultSpecifier)
+                      MakeOpConverter<&JsirToAst::VisitExportSpecifier>(),
+                      MakeOpConverter<&JsirToAst::VisitExportNamespaceSpecifier>(),
+                      MakeOpConverter<&JsirToAst::VisitExportDefaultSpecifier>()
                   )
               )
           )
@@ -2987,7 +2987,7 @@ JsirToAst::VisitExportNamedDeclaration(JsirExportNamedDeclarationOp op) {
       Convert(
           op.getSourceAttr(),
           Nullable(
-              ToAttrConverter(VisitStringLiteralAttr)
+              MakeAttrConverter<&JsirToAst::VisitStringLiteralAttr>()
           )
       )
   );
@@ -2997,7 +2997,7 @@ JsirToAst::VisitExportNamedDeclaration(JsirExportNamedDeclarationOp op) {
           op.getAssertionsAttr(),
           Nullable(
               List(
-                  ToAttrConverter(VisitImportAttributeAttr)
+                  MakeAttrConverter<&JsirToAst::VisitImportAttributeAttr>()
               )
           )
       )
@@ -3020,8 +3020,8 @@ JsirToAst::VisitExportDefaultDeclaration(JsirExportDefaultDeclarationOp op) {
             op.getDeclarationStatement(),
             StmtRegion(
                 OpVariant(
-                    ToOpConverter(VisitFunctionDeclaration),
-                    ToOpConverter(VisitClassDeclaration)
+                    MakeOpConverter<&JsirToAst::VisitFunctionDeclaration>(),
+                    MakeOpConverter<&JsirToAst::VisitClassDeclaration>()
                 )
             )
         )
@@ -3034,7 +3034,7 @@ JsirToAst::VisitExportDefaultDeclaration(JsirExportDefaultDeclarationOp op) {
         Convert(
             op.getDeclarationExpression(),
             ExprRegion<JsirExprRegionEndOp>(
-                ToOpConverter(VisitExpression)
+                MakeOpConverter<&JsirToAst::VisitExpression>()
             )
         )
     );
@@ -3054,7 +3054,7 @@ JsirToAst::VisitExportAllDeclaration(JsirExportAllDeclarationOp op) {
       auto source,
       Convert(
           op.getSourceAttr(),
-          ToAttrConverter(VisitStringLiteralAttr)
+          MakeAttrConverter<&JsirToAst::VisitStringLiteralAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -3063,7 +3063,7 @@ JsirToAst::VisitExportAllDeclaration(JsirExportAllDeclarationOp op) {
           op.getAssertionsAttr(),
           Nullable(
               List(
-                  ToAttrConverter(VisitImportAttributeAttr)
+                  MakeAttrConverter<&JsirToAst::VisitImportAttributeAttr>()
               )
           )
       )
