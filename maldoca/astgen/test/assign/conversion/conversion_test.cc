@@ -49,7 +49,7 @@ module {
   TestIrConversion<AAssignment, AirAssignmentOp, AirDialect, AstToAir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToAir::VisitAssignment,
-      .ir_to_ast_visit = &AirToAst::VisitAssignment,
+      .ir_to_ast_visit = MakeIrToAstVisit(&AirToAst::VisitAssignment),
       .expected_ir_dump = kExpectedIrDump,
   });
 }
@@ -90,7 +90,7 @@ module {
   TestIrConversion<AAssignment, AirAssignmentOp, AirDialect, AstToAir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToAir::VisitAssignment,
-      .ir_to_ast_visit = &AirToAst::VisitAssignment,
+      .ir_to_ast_visit = MakeIrToAstVisit(&AirToAst::VisitAssignment),
       .expected_ir_dump = kExpectedIrDump,
   });
 }
@@ -124,7 +124,7 @@ module {
   TestIrConversion<AAssignment, AirAssignmentOp, AirDialect, AstToAir>({
       .ast_json_string = kAstJsonString,
       .ast_to_ir_visit = AstToAir::VisitAssignment,
-      .ir_to_ast_visit = &AirToAst::VisitAssignment,
+      .ir_to_ast_visit = MakeIrToAstVisit(&AirToAst::VisitAssignment),
       .expected_ir_dump = kExpectedIrDump,
   });
 }

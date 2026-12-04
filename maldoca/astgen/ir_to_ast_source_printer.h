@@ -72,7 +72,7 @@ class IrToAstSourcePrinter : public CcPrinterBase {
   void PrintEnumConverter(const EnumType& enum_type,
                           absl::string_view lang_name);
 
-  void PrintClassConverter(const ClassType& class_type,
+  void PrintClassConverter(const AstDef& ast, const ClassType& class_type,
                            absl::string_view lang_name, FieldKind kind);
 
   void PrintVariantConverter(const AstDef& ast, const VariantType& variant_type,
@@ -87,6 +87,8 @@ class IrToAstSourcePrinter : public CcPrinterBase {
                           absl::string_view lang_name, FieldKind kind);
 
  private:
+  std::string ClassName(const AstDef& ast) const;
+
   std::string ir_lang_name_;
   std::string header_include_path_;
   std::string class_name_;

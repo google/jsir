@@ -124,14 +124,14 @@ AirToAst::VisitAssignment(AirAssignmentOp op) {
       auto lhs,
       Convert(
           op.getLhs(),
-          ToOpConverter(VisitIdentifierRef)
+          MakeOpConverter<&AirToAst::VisitIdentifierRef>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
       auto rhs,
       Convert(
           op.getRhs(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&AirToAst::VisitExpression>()
       )
   );
   return Create<AAssignment>(

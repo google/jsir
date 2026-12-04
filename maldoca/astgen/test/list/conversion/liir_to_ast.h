@@ -19,39 +19,42 @@
 
 #include "mlir/IR/Operation.h"
 #include "absl/status/statusor.h"
+#include "maldoca/astgen/ir_to_ast_util.h"
 #include "maldoca/astgen/test/list/ast.generated.h"
 #include "maldoca/astgen/test/list/ir.h"
 
 namespace maldoca {
 
-class LiirToAst {
+class LiirToAst : public IrToAst {
  public:
-  static absl::StatusOr<std::unique_ptr<LiClass1>> VisitClass1(LiirClass1Op op);
+  using IrToAst::IrToAst;
 
-  static absl::StatusOr<std::unique_ptr<LiClass2>> VisitClass2(LiirClass2Op op);
+  absl::StatusOr<std::unique_ptr<LiClass1>> VisitClass1(LiirClass1Op op);
 
-  static absl::StatusOr<std::unique_ptr<LiSimpleList>> VisitSimpleList(
+  absl::StatusOr<std::unique_ptr<LiClass2>> VisitClass2(LiirClass2Op op);
+
+  absl::StatusOr<std::unique_ptr<LiSimpleList>> VisitSimpleList(
       LiirSimpleListOp op);
 
-  static absl::StatusOr<std::unique_ptr<LiOptionalList>> VisitOptionalList(
+  absl::StatusOr<std::unique_ptr<LiOptionalList>> VisitOptionalList(
       LiirOptionalListOp op);
 
-  static absl::StatusOr<std::unique_ptr<LiListOfOptional>> VisitListOfOptional(
+  absl::StatusOr<std::unique_ptr<LiListOfOptional>> VisitListOfOptional(
       LiirListOfOptionalOp op);
 
-  static absl::StatusOr<std::unique_ptr<LiListOfVariant>> VisitListOfVariant(
+  absl::StatusOr<std::unique_ptr<LiListOfVariant>> VisitListOfVariant(
       LiirListOfVariantOp op);
 
-  static absl::StatusOr<std::unique_ptr<LiOptionalListOfOptional>>
+  absl::StatusOr<std::unique_ptr<LiOptionalListOfOptional>>
   VisitOptionalListOfOptional(LiirOptionalListOfOptionalOp op);
 
-  static absl::StatusOr<std::unique_ptr<LiOptionalListOfVariant>>
+  absl::StatusOr<std::unique_ptr<LiOptionalListOfVariant>>
   VisitOptionalListOfVariant(LiirOptionalListOfVariantOp op);
 
-  static absl::StatusOr<std::unique_ptr<LiListOfOptionalVariant>>
+  absl::StatusOr<std::unique_ptr<LiListOfOptionalVariant>>
   VisitListOfOptionalVariant(LiirListOfOptionalVariantOp op);
 
-  static absl::StatusOr<std::unique_ptr<LiOptionalListOfOptionalVariant>>
+  absl::StatusOr<std::unique_ptr<LiOptionalListOfOptionalVariant>>
   VisitOptionalListOfOptionalVariant(LiirOptionalListOfOptionalVariantOp op);
 
  private:

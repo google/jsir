@@ -30,6 +30,8 @@
 #include "mlir/IR/Region.h"
 #include "mlir/IR/Value.h"
 #include "mlir/IR/ValueRange.h"
+#include "absl/base/attributes.h"
+#include "absl/log/absl_check.h"
 #include "absl/log/check.h"
 #include "absl/log/log.h"
 #include "absl/memory/memory.h"
@@ -38,46 +40,52 @@
 #include "absl/status/statusor.h"
 #include "absl/strings/str_cat.h"
 #include "absl/types/optional.h"
+#include "maldoca/astgen/ir_to_ast_util.h"
 #include "maldoca/js/ast/ast.generated.h"
 #include "maldoca/js/ir/ir.h"
 #include "maldoca/js/ir/trivia.h"
 
 namespace maldoca {
 
-class JsirToAst {
+class JsirToAst : public IrToAst {
  public:
-  explicit JsirToAst() = default;
+  using IrToAst::IrToAst;
 
 // Example:
 //
 // absl::StatusOr<std::unique_ptr<JsFile>> VisitFile(JsirFileOp op);
-#define DECLARE_CIR_OP_VISIT_FUNCTION(TYPE)                     \
-  static absl::StatusOr<std::unique_ptr<Js##TYPE>> Visit##TYPE( \
-      Jsir##TYPE##Op op);
+//
+// Leaf visitors are marked ABSL_ATTRIBUTE_NOINLINE so ThinLTO does not inline
+// multiple visitors (and their stack temporaries) into dispatchers like
+// `VisitExpression`, which would multiply per-level stack usage on deeply
+// nested IR trees.
+#define DECLARE_CIR_OP_VISIT_FUNCTION(TYPE)                        \
+  ABSL_ATTRIBUTE_NOINLINE absl::StatusOr<std::unique_ptr<Js##TYPE>> \
+  Visit##TYPE(Jsir##TYPE##Op op);
 
 // Example:
 //
 // absl::StatusOr<std::unique_ptr<JsBlockStatement>>
 // VisitBlockStatement(JshirBlockStatementOp op);
-#define DECLARE_HIR_OP_VISIT_FUNCTION(TYPE)                     \
-  static absl::StatusOr<std::unique_ptr<Js##TYPE>> Visit##TYPE( \
-      Jshir##TYPE##Op op);
+#define DECLARE_HIR_OP_VISIT_FUNCTION(TYPE)                        \
+  ABSL_ATTRIBUTE_NOINLINE absl::StatusOr<std::unique_ptr<Js##TYPE>> \
+  Visit##TYPE(Jshir##TYPE##Op op);
 
 // Example:
 //
 // absl::StatusOr<std::unique_ptr<JsIdentifier>>
 // VisitIdentifierRef(JsirIdentifierRefOp op);
-#define DECLARE_REF_OP_VISIT_FUNCTION(TYPE)                          \
-  static absl::StatusOr<std::unique_ptr<Js##TYPE>> Visit##TYPE##Ref( \
-      Jsir##TYPE##RefOp op);
+#define DECLARE_REF_OP_VISIT_FUNCTION(TYPE)                        \
+  ABSL_ATTRIBUTE_NOINLINE absl::StatusOr<std::unique_ptr<Js##TYPE>> \
+  Visit##TYPE##Ref(Jsir##TYPE##RefOp op);
 
 // Example:
 //
 // absl::StatusOr<std::unique_ptr<JsIdentifier>>
 // VisitIdentifierAttr(JsirIdentifierAttr attr);
-#define DECLARE_ATTRIB_VISIT_FUNCTION(TYPE)                           \
-  static absl::StatusOr<std::unique_ptr<Js##TYPE>> Visit##TYPE##Attr( \
-      Jsir##TYPE##Attr attr);
+#define DECLARE_ATTRIB_VISIT_FUNCTION(TYPE)                        \
+  ABSL_ATTRIBUTE_NOINLINE absl::StatusOr<std::unique_ptr<Js##TYPE>> \
+  Visit##TYPE##Attr(Jsir##TYPE##Attr attr);
 
   FOR_EACH_JSIR_CLASS(DECLARE_CIR_OP_VISIT_FUNCTION,
                       DECLARE_HIR_OP_VISIT_FUNCTION,
@@ -89,39 +97,43 @@ class JsirToAst {
 #undef DECLARE_HIR_OP_VISIT_FUNCTION
 #undef DECLARE_ATTRIB_VISIT_FUNCTION
 
-  static absl::StatusOr<std::unique_ptr<JsProgramBodyElement>>
-  VisitProgramBodyElement(JsirProgramBodyElementOpInterface op);
+  absl::StatusOr<std::unique_ptr<JsProgramBodyElement>> VisitProgramBodyElement(
+      JsirProgramBodyElementOpInterface op);
 
-  static absl::StatusOr<std::unique_ptr<JsStatement>> VisitStatement(
+  absl::StatusOr<std::unique_ptr<JsStatement>> VisitStatement(
       JsirStatementOpInterface op);
 
-  static absl::StatusOr<std::unique_ptr<JsModuleDeclaration>>
-  VisitModuleDeclaration(JsirModuleDeclarationOpInterface op);
+  absl::StatusOr<std::unique_ptr<JsModuleDeclaration>> VisitModuleDeclaration(
+      JsirModuleDeclarationOpInterface op);
 
-  static absl::StatusOr<std::unique_ptr<JsExpression>> VisitExpression(
+  absl::StatusOr<std::unique_ptr<JsExpression>> VisitExpression(
       JsirExpressionOpInterface op);
 
-  static absl::StatusOr<std::unique_ptr<JsPattern>> VisitPatternRef(
+  absl::StatusOr<std::unique_ptr<JsPattern>> VisitPatternRef(
       JsirPatternRefOpInterface op);
 
-  static absl::StatusOr<std::unique_ptr<JsLVal>> VisitLValRef(
+  absl::StatusOr<std::unique_ptr<JsLVal>> VisitLValRef(
       JsirLValRefOpInterface op);
 
-  static absl::StatusOr<std::unique_ptr<JsLiteral>> VisitLiteral(
+  absl::StatusOr<std::unique_ptr<JsLiteral>> VisitLiteral(
       JsirLiteralOpInterface op);
 
-  static absl::StatusOr<std::unique_ptr<JsDeclaration>> VisitDeclaration(
+  absl::StatusOr<std::unique_ptr<JsDeclaration>> VisitDeclaration(
       JsirDeclarationOpInterface op);
 
-  static absl::StatusOr<std::unique_ptr<JsComment>> VisitCommentAttr(
+  absl::StatusOr<std::unique_ptr<JsComment>> VisitCommentAttr(
       JsirCommentAttrInterface attr);
 
  private:
+  // Marked ABSL_ATTRIBUTE_NOINLINE so `JsTrivia` (which holds several
+  // `std::optional` vectors and `nlohmann::json`) is not kept on the stack
+  // frames of recursive `Visit*` callers.
   template <typename NodeT, typename IrT,
             typename = std::enable_if_t<std::is_base_of_v<JsNode, NodeT>>,
             typename... Args>
-  static std::unique_ptr<NodeT> Create(IrT op, Args&&... args) {
-    CHECK(op != nullptr) << "Op cannot be null.";
+  ABSL_ATTRIBUTE_NOINLINE static std::unique_ptr<NodeT> Create(IrT op,
+                                                               Args&&... args) {
+    ABSL_CHECK(op != nullptr) << "Op cannot be null.";
     JsTrivia trivia = GetJsTrivia(op);
     return CreateJsNodeWithTrivia<NodeT>(std::move(trivia),
                                          std::forward<Args>(args)...);
@@ -131,12 +143,13 @@ class JsirToAst {
             typename = std::enable_if_t<!std::is_base_of_v<JsNode, NodeT>>,
             typename = void,  // deduplication
             typename... Args>
-  static std::unique_ptr<NodeT> Create(IrT op, Args&&... args) {
-    CHECK(op != nullptr) << "Op cannot be null.";
+  ABSL_ATTRIBUTE_NOINLINE static std::unique_ptr<NodeT> Create(IrT op,
+                                                               Args&&... args) {
+    ABSL_CHECK(op != nullptr) << "Op cannot be null.";
     return absl::make_unique<NodeT>(std::forward<Args>(args)...);
   }
 
-  static absl::StatusOr<std::vector<std::unique_ptr<JsStatement>>>
+  absl::StatusOr<std::vector<std::unique_ptr<JsStatement>>>
   VisitStatementRegion(mlir::Region& region) {
     if (!region.hasOneBlock()) {
       return absl::InvalidArgumentError(
@@ -157,8 +170,8 @@ class JsirToAst {
     return statements;
   }
 
-  static absl::StatusOr<std::variant<std::unique_ptr<JsIdentifier>,
-                                     std::unique_ptr<JsStringLiteral>>>
+  absl::StatusOr<std::variant<std::unique_ptr<JsIdentifier>,
+                              std::unique_ptr<JsStringLiteral>>>
   GetIdentifierOrStringLiteral(mlir::Attribute attr);
 
   template <typename NodeType, typename OpType>

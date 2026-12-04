@@ -33,6 +33,12 @@
 
 namespace maldoca {
 
+template <typename IrToAstT, typename NodeT, typename OpT>
+std::function<absl::StatusOr<std::unique_ptr<NodeT>>(OpT)> MakeIrToAstVisit(
+    absl::StatusOr<std::unique_ptr<NodeT>> (IrToAstT::*visit)(OpT)) {
+  return [visit](OpT op) { return (IrToAstT().*visit)(op); };
+}
+
 template <typename NodeT, typename OpT, typename AstToIr>
 struct ConversionTestCase {
   std::string ast_json_string;

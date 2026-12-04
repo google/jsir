@@ -16,6 +16,7 @@
 #define MALDOCA_JS_IR_CONVERSION_UTILS_H_
 
 #include <memory>
+#include <optional>
 
 #include "mlir/IR/MLIRContext.h"
 #include "mlir/IR/OwningOpRef.h"
@@ -32,7 +33,17 @@ namespace maldoca {
 absl::StatusOr<mlir::OwningOpRef<JsirFileOp>> AstToJshirFile(
     const JsFile &ast, mlir::MLIRContext &context);
 
-absl::StatusOr<std::unique_ptr<JsFile>> JshirFileToAst(JsirFileOp hir_file);
+// Default maximum nesting depth allowed by `JshirFileToAst`. Prevents stack
+// overflow on deeply nested IR trees even with ~1 KiB per-level stack frames.
+inline constexpr int kDefaultMaxJshirToAstRecursionDepth = 4096;
+
+// Converts a JSHIR `JsirFileOp` back to a `JsFile` AST. If
+// `max_recursion_depth` is set and the IR nesting depth exceeds it, returns an
+// `absl::ResourceExhaustedError` during traversal.
+absl::StatusOr<std::unique_ptr<JsFile>> JshirFileToAst(
+    JsirFileOp hir_file,
+    std::optional<int> max_recursion_depth =
+        kDefaultMaxJshirToAstRecursionDepth);
 
 void LoadNecessaryDialects(mlir::MLIRContext &context);
 

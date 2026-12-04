@@ -67,7 +67,7 @@ RirToAst::VisitStmt(RirStmtOp op) {
       auto expr,
       Convert(
           op.getExpr(),
-          ToOpConverter(VisitExpr)
+          MakeOpConverter<&RirToAst::VisitExpr>()
       )
   );
   return Create<RStmt>(
@@ -82,7 +82,7 @@ RirToAst::VisitNode(RirNodeOp op) {
       Convert(
           op.getExpr(),
           ExprRegion<RirExprRegionEndOp>(
-              ToOpConverter(VisitExpr)
+              MakeOpConverter<&RirToAst::VisitExpr>()
           )
       )
   );
@@ -92,7 +92,7 @@ RirToAst::VisitNode(RirNodeOp op) {
           op.getOptionalExpr(),
           Nullable(
               ExprRegion<RirExprRegionEndOp>(
-                  ToOpConverter(VisitExpr)
+                  MakeOpConverter<&RirToAst::VisitExpr>()
               )
           )
       )
@@ -103,7 +103,7 @@ RirToAst::VisitNode(RirNodeOp op) {
           op.getExprs(),
           ExprsRegion<RirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitExpr)
+                  MakeOpConverter<&RirToAst::VisitExpr>()
               )
           )
       )
@@ -113,7 +113,7 @@ RirToAst::VisitNode(RirNodeOp op) {
       Convert(
           op.getStmt(),
           StmtRegion(
-              ToOpConverter(VisitStmt)
+              MakeOpConverter<&RirToAst::VisitStmt>()
           )
       )
   );
@@ -123,7 +123,7 @@ RirToAst::VisitNode(RirNodeOp op) {
           op.getOptionalStmt(),
           Nullable(
               StmtRegion(
-                  ToOpConverter(VisitStmt)
+                  MakeOpConverter<&RirToAst::VisitStmt>()
               )
           )
       )
@@ -134,7 +134,7 @@ RirToAst::VisitNode(RirNodeOp op) {
           op.getStmts(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitStmt)
+                  MakeOpConverter<&RirToAst::VisitStmt>()
               )
           )
       )

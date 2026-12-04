@@ -20,18 +20,21 @@
 
 #include "mlir/IR/Operation.h"
 #include "absl/status/statusor.h"
+#include "maldoca/astgen/ir_to_ast_util.h"
 #include "maldoca/astgen/test/region/ast.generated.h"
 #include "maldoca/astgen/test/region/ir.h"
 
 namespace maldoca {
 
-class RirToAst {
+class RirToAst : public IrToAst {
  public:
-  static absl::StatusOr<std::unique_ptr<RExpr>> VisitExpr(RirExprOp op);
+  using IrToAst::IrToAst;
 
-  static absl::StatusOr<std::unique_ptr<RStmt>> VisitStmt(RirStmtOp op);
+  absl::StatusOr<std::unique_ptr<RExpr>> VisitExpr(RirExprOp op);
 
-  static absl::StatusOr<std::unique_ptr<RNode>> VisitNode(RirNodeOp op);
+  absl::StatusOr<std::unique_ptr<RStmt>> VisitStmt(RirStmtOp op);
+
+  absl::StatusOr<std::unique_ptr<RNode>> VisitNode(RirNodeOp op);
 
  private:
   template <typename T, typename... Args>

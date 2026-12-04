@@ -143,7 +143,7 @@ SirToAst::VisitCall(SirCallOp op) {
       auto callee,
       Convert(
           op.getCallee(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&SirToAst::VisitExpression>()
       )
   );
   return Create<SCall>(
@@ -157,7 +157,7 @@ SirToAst::VisitDeclaration(SirDeclarationOp op) {
       auto id,
       Convert(
           op.getIdAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&SirToAst::VisitIdentifierAttr>()
       )
   );
   return Create<SDeclaration>(
@@ -171,7 +171,7 @@ SirToAst::VisitExpressionStatement(SirExpressionStatementOp op) {
       auto expression,
       Convert(
           op.getExpression(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&SirToAst::VisitExpression>()
       )
   );
   return Create<SExpressionStatement>(
@@ -185,7 +185,7 @@ SirToAst::VisitMember(SirMemberOp op) {
       auto object,
       Convert(
           op.getObject(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&SirToAst::VisitExpression>()
       )
   );
   std::unique_ptr<SExpression> property;
@@ -204,7 +204,7 @@ SirToAst::VisitMember(SirMemberOp op) {
         property,
         Convert(
             op.getComputedProperty(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&SirToAst::VisitExpression>()
         )
     );
   } else {
@@ -223,7 +223,7 @@ SirToAst::VisitProperty(SirPropertyOp op) {
       auto value_ir,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&SirToAst::VisitExpression>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(auto value, (DynCastAstNode<std::variant<std::unique_ptr<SExpression>, std::unique_ptr<SPattern>>>(std::move(value_ir))));
@@ -238,7 +238,7 @@ SirToAst::VisitPropertyRef(SirPropertyRefOp op) {
       auto value_ir,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitPatternRef)
+          MakeOpConverter<&SirToAst::VisitPatternRef>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(auto value, (DynCastAstNode<std::variant<std::unique_ptr<SExpression>, std::unique_ptr<SPattern>>>(std::move(value_ir))));
@@ -256,7 +256,7 @@ SirToAst::VisitLoop(SirLoopOp op) {
         Convert(
             op.getInitDeclaration(),
             StmtRegion(
-                ToOpConverter(VisitDeclaration)
+                MakeOpConverter<&SirToAst::VisitDeclaration>()
             )
         )
     );
@@ -268,7 +268,7 @@ SirToAst::VisitLoop(SirLoopOp op) {
         Convert(
             op.getInitExpression(),
             ExprRegion<SirExprRegionEndOp>(
-                ToOpConverter(VisitExpression)
+                MakeOpConverter<&SirToAst::VisitExpression>()
             )
         )
     );
@@ -281,7 +281,7 @@ SirToAst::VisitLoop(SirLoopOp op) {
         Convert(
             op.getLeftDeclaration(),
             StmtRegion(
-                ToOpConverter(VisitDeclaration)
+                MakeOpConverter<&SirToAst::VisitDeclaration>()
             )
         )
     );
@@ -292,7 +292,7 @@ SirToAst::VisitLoop(SirLoopOp op) {
         auto left_pattern_ast,
         Convert(
             op.getLeftPattern(),
-            ToOpConverter(VisitPatternRef)
+            MakeOpConverter<&SirToAst::VisitPatternRef>()
         )
     );
     left.emplace(std::in_place_index<1>, std::move(left_pattern_ast));
@@ -305,7 +305,7 @@ SirToAst::VisitLoop(SirLoopOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&SirToAst::VisitStatement>()
           )
       )
   );
@@ -322,7 +322,7 @@ SirToAst::VisitParen(SirParenOp op) {
       auto expression,
       Convert(
           op.getExpression(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&SirToAst::VisitExpression>()
       )
   );
   return Create<SParen>(
@@ -337,8 +337,8 @@ SirToAst::VisitParenRef(SirParenRefOp op) {
       Convert(
           op.getExpression(),
           OpVariant(
-              ToOpConverter(VisitPatternRef),
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&SirToAst::VisitPatternRef>(),
+              MakeOpConverter<&SirToAst::VisitExpression>()
           )
       )
   );
@@ -356,8 +356,8 @@ SirToAst::VisitSpecifier(SirSpecifierOp op) {
           op.getLocal(),
           Nullable<SirNoneOp>(
               OpVariant(
-                  ToOpConverter(VisitIdentifierRef),
-                  ToOpConverter(VisitCall)
+                  MakeOpConverter<&SirToAst::VisitIdentifierRef>(),
+                  MakeOpConverter<&SirToAst::VisitCall>()
               )
           )
       )
