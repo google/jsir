@@ -16,6 +16,7 @@ load("@llvm-project//mlir:tblgen.bzl", "gentbl_cc_library", "td_library")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_python//python:defs.bzl", "py_binary")
+load("@rules_rust//rust:defs.bzl", "rust_static_library", "rust_test")
 load("//maldoca/js:allowed_users.bzl", "JSIR_ALLOWED_USERS")
 
 licenses(["notice"])
@@ -270,12 +271,24 @@ cc_library(
     ],
 )
 
+rust_static_library(
+    name = "utf16_rs",
+    srcs = ["utf16.rs"],
+    edition = "2021",
+)
+
+rust_test(
+    name = "utf16_rs_test",
+    crate = ":utf16_rs",
+)
+
 cc_library(
     name = "utf16",
     srcs = ["utf16.cc"],
     hdrs = ["utf16.h"],
     visibility = ["//maldoca/js:__subpackages__"],
     deps = [
+        ":utf16_rs",
         "@abseil-cpp//absl/strings:string_view",
         "@llvm-project//llvm:Support",
     ],
