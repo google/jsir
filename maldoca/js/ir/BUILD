@@ -15,6 +15,7 @@
 load("@llvm-project//mlir:tblgen.bzl", "gentbl_cc_library", "td_library")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("@rules_python//python:defs.bzl", "py_binary")
 load("@rules_rust//rust:defs.bzl", "rust_static_library", "rust_test")
 load("//maldoca/js:allowed_users.bzl", "JSIR_ALLOWED_USERS")
@@ -280,6 +281,20 @@ rust_static_library(
 rust_test(
     name = "utf16_rs_test",
     crate = ":utf16_rs",
+)
+
+cc_test(
+    name = "jsir_ops_test",
+    srcs = ["jsir_ops_test.cc"],
+    deps = [
+        ":ir",
+        "//maldoca/js/quickjs",
+        "@abseil-cpp//absl/strings:string_view",
+        "@googletest//:gtest_main",
+        "@llvm-project//mlir:IR",
+        "@llvm-project//mlir:Support",
+        "@quickjs//:libquickjs",
+    ],
 )
 
 cc_library(

@@ -15,6 +15,7 @@
 #ifndef MALDOCA_JS_IR_IR_H_
 #define MALDOCA_JS_IR_IR_H_
 
+#include <cstddef>
 #include <optional>
 #include <type_traits>
 
@@ -299,7 +300,14 @@ bool IsStmtsRegion(mlir::Region &region);
 std::optional<QjsValue> MlirAttributeToQuickJsValue(JSContext *qjs_context,
                                                     mlir::Attribute val);
 
+// The memory limit of the QuickJS runtime that `JsirDialect` uses for constant
+// folding.
+inline constexpr size_t kQjsMemoryLimitBytes = size_t{2} * 1024 * 1024 * 1024;
+
 // Converts QuickJS value to MLIR attribute.
+//
+// Returns `std::nullopt` if `val` has no MLIR attribute equivalent, or if the
+// conversion fails (for example, because the QuickJS memory limit is reached).
 std::optional<mlir::Attribute> QuickJsValueToMlirAttribute(
     JSContext *qjs_context, mlir::MLIRContext *context, JSValue val);
 
