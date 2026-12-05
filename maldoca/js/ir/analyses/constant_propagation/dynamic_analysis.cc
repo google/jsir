@@ -787,7 +787,8 @@ void JsirDynamicConstantPropagationAnalysis::VisitIdentifier(
   }
 
   std::optional<mlir::Attribute> inline_result =
-      EvalIdentifier(op.getNameAttr(), symbol_id.binding_uid(), {});
+      EvalIdentifier(op.getNameAttr(), symbol_id.binding_uid(), {},
+                     /*depth=*/0);
 
   if (!symbol_id.binding_uid().has_value() &&
       kBuiltins->contains(op.getNameAttr().str())) {
@@ -806,7 +807,8 @@ void JsirDynamicConstantPropagationAnalysis::VisitIdentifier(
 std::optional<mlir::Attribute>
 JsirDynamicConstantPropagationAnalysis::EvalIdentifier(
     mlir::StringAttr name, std::optional<int64_t> binding_uid,
-    const absl::flat_hash_map<JsSymbolId, mlir::Attribute>& bindings) {
+    const absl::flat_hash_map<JsSymbolId, mlir::Attribute>& bindings,
+    int depth) {
   JsSymbolId symbol_id{name.str(), binding_uid};
 
   if (dynamic_prelude_ != nullptr &&
@@ -815,11 +817,11 @@ JsirDynamicConstantPropagationAnalysis::EvalIdentifier(
   };
 
   if (auto it = bindings.find(symbol_id); it != bindings.end()) {
-    return Eval(it->second, bindings);
+    return Eval(it->second, bindings, depth);
   }
 
   if (auto it = const_bindings_.find(symbol_id); it != const_bindings_.end()) {
-    return Eval(it->second, bindings);
+    return Eval(it->second, bindings, depth);
   }
 
   return std::nullopt;
@@ -827,7 +829,7 @@ JsirDynamicConstantPropagationAnalysis::EvalIdentifier(
 
 std::optional<mlir::Attribute>
 JsirDynamicConstantPropagationAnalysis::EvalCallExpression(
-    mlir::Attribute callee, std::vector<mlir::Attribute> arguments) {
+    mlir::Attribute callee, std::vector<mlir::Attribute> arguments, int depth) {
   if (dynamic_prelude_ == nullptr) {
     return std::nullopt;
   }
@@ -884,7 +886,7 @@ JsirDynamicConstantPropagationAnalysis::EvalCallExpression(
           bindings[symbol_id] = argument;
         }
 
-        auto result = Eval(callee.getBody(), bindings);
+        auto result = Eval(callee.getBody(), bindings, depth);
         return result;
       })
 
@@ -893,10 +895,20 @@ JsirDynamicConstantPropagationAnalysis::EvalCallExpression(
 
 std::optional<mlir::Attribute> JsirDynamicConstantPropagationAnalysis::Eval(
     mlir::Attribute expr,
-    const absl::flat_hash_map<JsSymbolId, mlir::Attribute> &bindings) {
+    const absl::flat_hash_map<JsSymbolId, mlir::Attribute>& bindings,
+    int depth) {
   if (dynamic_prelude_ == nullptr) {
     return std::nullopt;
   }
+
+  // Limit the mutual recursion of Eval, EvalCallExpression and
+  // EvalIdentifier. The SCC guard in GetConstBindings() does not see cycles
+  // through parameter bindings (for example `g(g)` with `g = h => h(h)`). If
+  // the depth is too large, the value is unknown.
+  if (depth >= kMaxEvalDepth) {
+    return std::nullopt;
+  }
+
   JSContext *qjs_context = dynamic_prelude_->GetQjsContext();
   mlir::MLIRContext *mlir_context = expr.getContext();
 
@@ -910,12 +922,12 @@ std::optional<mlir::Attribute> JsirDynamicConstantPropagationAnalysis::Eval(
       .Case([&](JsirInlineExpressionBinaryExpressionAttr expr) -> Ret {
         std::string op = expr.getOp().str();
         OPT_ASSIGN_OR_RETURN(mlir::Attribute left,
-                             Eval(expr.getLeft(), bindings));
+                             Eval(expr.getLeft(), bindings, depth + 1));
         OPT_ASSIGN_OR_RETURN(QjsValue qjs_left,
                              MlirAttributeToQuickJsValue(qjs_context, left));
 
         OPT_ASSIGN_OR_RETURN(mlir::Attribute right,
-                             Eval(expr.getRight(), bindings));
+                             Eval(expr.getRight(), bindings, depth + 1));
         OPT_ASSIGN_OR_RETURN(QjsValue qjs_right,
                              MlirAttributeToQuickJsValue(qjs_context, right));
 
@@ -926,12 +938,13 @@ std::optional<mlir::Attribute> JsirDynamicConstantPropagationAnalysis::Eval(
       })
 
       .Case([&](JsirSymbolIdAttr expr) -> Ret {
-        return EvalIdentifier(expr.getName(), expr.getBindingUid(), bindings);
+        return EvalIdentifier(expr.getName(), expr.getBindingUid(), bindings,
+                              depth + 1);
       })
 
       .Case([&](JsirInlineExpressionMemberExpressionAttr expr) -> Ret {
         OPT_ASSIGN_OR_RETURN(mlir::Attribute object_unchecked,
-                             Eval(expr.getObject(), bindings));
+                             Eval(expr.getObject(), bindings, depth + 1));
         auto object =
             llvm::dyn_cast<JsirInlineExpressionObjectAttr>(object_unchecked);
         if (object == nullptr) {
@@ -939,7 +952,7 @@ std::optional<mlir::Attribute> JsirDynamicConstantPropagationAnalysis::Eval(
         }
 
         OPT_ASSIGN_OR_RETURN(mlir::Attribute key,
-                             Eval(expr.getComputedKey(), bindings));
+                             Eval(expr.getComputedKey(), bindings, depth + 1));
 
         OPT_ASSIGN_OR_RETURN(mlir::StringAttr normalized_key,
                              NormalizeLiteralKey(key));
@@ -950,7 +963,7 @@ std::optional<mlir::Attribute> JsirDynamicConstantPropagationAnalysis::Eval(
             continue;
           }
 
-          return Eval(property.getValue(), bindings);
+          return Eval(property.getValue(), bindings, depth + 1);
         }
 
         return std::nullopt;
@@ -968,7 +981,7 @@ std::optional<mlir::Attribute> JsirDynamicConstantPropagationAnalysis::Eval(
         std::string op = expr.getOp().str();
 
         OPT_ASSIGN_OR_RETURN(mlir::Attribute operand,
-                             Eval(expr.getArgument(), bindings));
+                             Eval(expr.getArgument(), bindings, depth + 1));
         OPT_ASSIGN_OR_RETURN(QjsValue qjs_operand,
                              MlirAttributeToQuickJsValue(qjs_context, operand));
 
@@ -980,16 +993,16 @@ std::optional<mlir::Attribute> JsirDynamicConstantPropagationAnalysis::Eval(
 
       .Case([&](JsirInlineExpressionCallAttr expr) -> Ret {
         OPT_ASSIGN_OR_RETURN(mlir::Attribute callee,
-                             Eval(expr.getCallee(), bindings));
+                             Eval(expr.getCallee(), bindings, depth + 1));
 
         std::vector<mlir::Attribute> new_arguments;
         for (mlir::Attribute argument : expr.getArguments()) {
           OPT_ASSIGN_OR_RETURN(mlir::Attribute new_argument,
-                               Eval(argument, bindings));
+                               Eval(argument, bindings, depth + 1));
           new_arguments.push_back(new_argument);
         }
 
-        return EvalCallExpression(callee, new_arguments);
+        return EvalCallExpression(callee, new_arguments, depth + 1);
       })
 
       .Case([&](JsirInlineExpressionFunctionAttr expr) { return expr; })
@@ -1044,7 +1057,7 @@ void JsirDynamicConstantPropagationAnalysis::VisitCallExpression(
 
   mlir::Attribute callee = **callee_lattice;
   std::optional<mlir::Attribute> result_attr =
-      EvalCallExpression(callee, arguments);
+      EvalCallExpression(callee, arguments, /*depth=*/0);
   if (!result_attr.has_value()) {
     return;
   }
@@ -1114,7 +1127,7 @@ void JsirDynamicConstantPropagationAnalysis::VisitMemberExpression(
         continue;
       }
 
-      return Eval(property.getValue(), /*bindings=*/{});
+      return Eval(property.getValue(), /*bindings=*/{}, /*depth=*/0);
     }
 
     return std::nullopt;

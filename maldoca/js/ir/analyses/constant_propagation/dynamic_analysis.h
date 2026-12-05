@@ -68,16 +68,23 @@ class JsirDynamicConstantPropagationAnalysis
                        const JsirConstantPropagationState *before,
                        JsirStateRef<JsirConstantPropagationValue> result);
 
+  // Eval(), EvalIdentifier() and EvalCallExpression() call each other.
+  // `depth` is the number of Eval() calls on the current call path. Top-level
+  // callers pass 0. If `depth` reaches kMaxEvalDepth, Eval() returns
+  // std::nullopt.
   std::optional<mlir::Attribute> Eval(
       mlir::Attribute expr,
-      const absl::flat_hash_map<JsSymbolId, mlir::Attribute> &bindings);
+      const absl::flat_hash_map<JsSymbolId, mlir::Attribute>& bindings,
+      int depth);
 
   std::optional<mlir::Attribute> EvalIdentifier(
       mlir::StringAttr name, std::optional<int64_t> binding_uid,
-      const absl::flat_hash_map<JsSymbolId, mlir::Attribute> &bindings);
+      const absl::flat_hash_map<JsSymbolId, mlir::Attribute>& bindings,
+      int depth);
 
   std::optional<mlir::Attribute> EvalCallExpression(
-      mlir::Attribute callee, std::vector<mlir::Attribute> arguments);
+      mlir::Attribute callee, std::vector<mlir::Attribute> arguments,
+      int depth);
 
   void VisitCallExpression(
       JsirCallExpressionOp op, OperandStates<JsirCallExpressionOp> operands,
@@ -92,6 +99,13 @@ class JsirDynamicConstantPropagationAnalysis
       JsirStateRef<JsirConstantPropagationState> after);
 
  private:
+  // The maximum recursion depth of Eval(). The cycle detection in
+  // GetConstBindings() sees only edges between keys of `const_bindings_`. It
+  // does not see cycles through parameter bindings (for example
+  // `function g(h) { return h(h); } g(g);`). Without this limit, such input
+  // recurses until the native stack overflows (b/584420939).
+  static constexpr int kMaxEvalDepth = 128;
+
   DynamicPrelude* absl_nullable dynamic_prelude_;
   absl::flat_hash_map<JsSymbolId, mlir::Attribute> const_bindings_;
 };
