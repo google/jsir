@@ -63,6 +63,12 @@ void maldoca::JsirDialect::initialize() {
       >();
 
   qjs_runtime = std::unique_ptr<JSRuntime, QjsRuntimeDeleter>(JS_NewRuntime());
+  // Constant folding evaluates BigInt and string arithmetic from untrusted
+  // input in this runtime (see EmulateBinOp and EmulateUnaryOp in
+  // jsir_ops.cc). Limit the memory, so that a small input cannot make the
+  // runtime allocate without bound. A fold that hits the limit fails, and the
+  // expression stays unfolded.
+  JS_SetMemoryLimit(qjs_runtime.get(), kQjsMemoryLimitBytes);
   qjs_context = std::unique_ptr<JSContext, QjsContextDeleter>(
       JS_NewContext(qjs_runtime.get()));
 }

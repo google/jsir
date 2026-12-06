@@ -143,6 +143,11 @@ std::optional<mlir::Attribute> QuickJsValueToMlirAttribute(
   if (JS_IsString(val)) {
     size_t len;
     const char *cstr = JS_ToCStringLen(qjs_context, &len, val);
+    if (cstr == nullptr) {
+      // E.g. the QuickJS memory limit is reached. Do not fold to "".
+      JS_FreeValue(qjs_context, JS_GetException(qjs_context));
+      return std::nullopt;
+    }
     absl::Cleanup cleanup_cstr = [&] { JS_FreeCString(qjs_context, cstr); };
 
     std::string s{cstr, len};
@@ -152,6 +157,11 @@ std::optional<mlir::Attribute> QuickJsValueToMlirAttribute(
   if (JS_IsBigInt(qjs_context, val)) {
     size_t len;
     const char *cstr = JS_ToCStringLen(qjs_context, &len, val);
+    if (cstr == nullptr) {
+      // E.g. the QuickJS memory limit is reached. Do not fold to "".
+      JS_FreeValue(qjs_context, JS_GetException(qjs_context));
+      return std::nullopt;
+    }
     absl::Cleanup cleanup_cstr = [&] { JS_FreeCString(qjs_context, cstr); };
 
     std::string s{cstr, len};
