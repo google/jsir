@@ -43,8 +43,9 @@ class JsirConditionalForwardDataFlowAnalysis
  public:
   using Base = JsirForwardDataFlowAnalysis<ValueT, StateT>;
 
-  explicit JsirConditionalForwardDataFlowAnalysis(mlir::DataFlowSolver &solver)
-      : JsirForwardDataFlowAnalysis<ValueT, StateT>(solver) {}
+  explicit JsirConditionalForwardDataFlowAnalysis(
+      mlir::DataFlowSolver &solver, JsirDataFlowAnalysisOptions options = {})
+      : JsirForwardDataFlowAnalysis<ValueT, StateT>(solver, options) {}
 
   // Gets the information about whether a block is executable.
   JsirStateRef<JsirExecutable> GetIsExecutable(mlir::Block *block);
