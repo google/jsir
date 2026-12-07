@@ -12,7 +12,7 @@ bazel_dep(name = "rules_license", version = "1.0.0")
 bazel_dep(name = "platforms", version = "1.1.0")
 
 # https://registry.bazel.build/modules/rules_cc
-bazel_dep(name = "rules_cc", version = "0.2.0")
+bazel_dep(name = "rules_cc", version = "0.2.25")
 
 # https://registry.bazel.build/modules/rules_rust
 bazel_dep(name = "rules_rust", version = "0.75.0")
@@ -26,6 +26,13 @@ bazel_dep(name = "rules_shell", version = "0.8.0")
 # Required by llvm-project as optional compression dependencies.
 bazel_dep(name = "zlib-ng", version = "2.3.3", repo_name = "llvm_zlib")
 bazel_dep(name = "zstd", version = "1.5.7.bcr.1", repo_name = "llvm_zstd")
+
+# https://registry.bazel.build/modules/xz
+# https://registry.bazel.build/modules/libxml2
+# Also referenced by llvm-project's BUILD files. Keep the versions in sync with
+# llvm-project's utils/bazel/MODULE.bazel at LLVM_COMMIT (bazel/extensions.bzl).
+bazel_dep(name = "xz", version = "5.4.5.bcr.9", repo_name = "llvm_xz")
+bazel_dep(name = "libxml2", version = "2.15.3")
 
 # https://registry.bazel.build/modules/rules_python
 bazel_dep(name = "rules_python", version = "1.0.0")
