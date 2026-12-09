@@ -119,9 +119,9 @@ def get_check_command(test_config: TestConfig) -> str:
   output_file = test_config.output_file
   prefix = test_config.prefix or "JSIR"
   if test_config.output_type == "analysis":
-    return f'diff "$(dirname %s)"/{output_file} -'
+    return f"diff %S/{output_file} -"
   else:
-    return f'FileCheck --check-prefix {prefix} "$(dirname %s)"/{output_file}'
+    return f"FileCheck --check-prefix {prefix} %S/{output_file}"
 
 
 def validate_test_config(test_config: TestConfig, test_path: str):
@@ -237,8 +237,7 @@ def generate_lit_files(test_path: str, tests: List[TestConfig]):
     content = ""
     for test in group_tests:
       lines = [
-          "// RUN: CURRENT_FILE_BASENAME=$(basename %s .lit) && \\",
-          '// RUN: jsir_gen --input_file "$(dirname %s)"/input.js \\',
+          "// RUN: jsir_gen --input_file %S/input.js \\",
           f'// RUN:     --passes "{test.passes}" \\',
       ]
 
@@ -248,9 +247,7 @@ def generate_lit_files(test_path: str, tests: List[TestConfig]):
       if test.output_type:
         extra_args_list.append(f"--output_type {test.output_type}")
       if test.requires_taint_rules:
-        extra_args_list.append(
-            f"--taint_rules_path $(pwd)/{test_path}/input_rules.txtpb"
-        )
+        extra_args_list.append("--taint_rules_path %S/input_rules.txtpb")
 
       if extra_args_list:
         for arg in extra_args_list:

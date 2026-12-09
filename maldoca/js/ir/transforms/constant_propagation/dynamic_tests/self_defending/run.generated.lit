@@ -1,4 +1,3 @@
-// RUN: CURRENT_FILE_BASENAME=$(basename %s .lit) && \
-// RUN: jsir_gen --input_file "$(dirname %s)"/input.js \
+// RUN: jsir_gen --input_file %S/input.js \
 // RUN:     --passes "source2ast,extract_prelude,erase_comments,ast2jsir,dynconstprop,jsir2ast,ast2source" \
-// RUN:   | FileCheck --check-prefix SOURCE "$(dirname %s)"/output.generated.txt
+// RUN:   | FileCheck --check-prefix SOURCE %S/output.generated.txt

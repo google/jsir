@@ -1,4 +1,3 @@
-// RUN: INPUT=%s && \
-// RUN: jsir_gen --input_file "$(dirname "${INPUT}")"/input.js \
+// RUN: jsir_gen --input_file %S/input.js \
 // RUN:     --passes source2ast,ast2jsir,remove_directives,jsir2ast,ast2source \
-// RUN:   | FileCheck --check-prefix SOURCE "$(dirname "${INPUT}")"/output.js
+// RUN:   | FileCheck --check-prefix SOURCE %S/output.js
