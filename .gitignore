@@ -1,0 +1,7 @@
+# Bazel creates MODULE.bazel.lock on each build. It is not checked in: the
+# repository is exported from the Google monorepo, which does not build with
+# Bazel, so a checked-in lock file would not stay in sync.
+MODULE.bazel.lock
+
+# The output symlinks of Bazel (bazel-bin, bazel-out, ...).
+/bazel-*
