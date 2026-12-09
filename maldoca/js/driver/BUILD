@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+load("@com_google_protobuf//bazel:py_proto_library.bzl", "py_proto_library")
 load("//maldoca/js:allowed_users.bzl", "JSIR_ALLOWED_USERS")
 
 licenses(["notice"])
@@ -32,6 +33,11 @@ proto_library(
 
 cc_proto_library(
     name = "driver_cc_proto",
+    deps = [":driver_proto"],
+)
+
+py_proto_library(
+    name = "driver_py_pb2",
     deps = [":driver_proto"],
 )
 

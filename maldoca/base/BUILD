@@ -76,3 +76,46 @@ cc_library(
         "@abseil-cpp//absl/types:source_location",
     ],
 )
+
+# nanobind type caster for absl::Status and absl::StatusOr<T> return values:
+# raises a Python exception for a non-OK status.
+cc_library(
+    name = "nanobind_status_caster",
+    hdrs = ["nanobind_status_caster.h"],
+    # For the header check (parse_headers): nanobind needs C++ exceptions.
+    copts = ["-fexceptions"],
+    features = ["-use_header_modules"],
+    deps = [
+        "@abseil-cpp//absl/status",
+        "@abseil-cpp//absl/status:statusor",
+        "@abseil-cpp//absl/strings",
+        "@nanobind",
+    ],
+)
+
+# nanobind type caster for absl::Duration: datetime.timedelta, with None and
+# datetime.timedelta.max as absl::InfiniteDuration().
+cc_library(
+    name = "nanobind_duration_caster",
+    hdrs = ["nanobind_duration_caster.h"],
+    # For the header check (parse_headers): nanobind needs C++ exceptions.
+    copts = ["-fexceptions"],
+    features = ["-use_header_modules"],
+    deps = [
+        "@abseil-cpp//absl/time",
+        "@nanobind",
+    ],
+)
+
+# Minimal nanobind type caster between C++ and Python proto messages.
+cc_library(
+    name = "nanobind_proto_caster",
+    hdrs = ["nanobind_proto_caster.h"],
+    # For the header check (parse_headers): nanobind needs C++ exceptions.
+    copts = ["-fexceptions"],
+    features = ["-use_header_modules"],
+    deps = [
+        "@com_google_protobuf//:protobuf",
+        "@nanobind",
+    ],
+)
