@@ -331,6 +331,20 @@ enum class DataflowDirection { kForward, kBackward };
 // =============================================================================
 // JsirDataFlowAnalysis
 // =============================================================================
+// Options of `JsirDataFlowAnalysis`.
+struct JsirDataFlowAnalysisOptions {
+  // If true, connects every function-like op to its params and body with CFG
+  // edges, so that the state at the point where the function is defined flows
+  // into the params and the body, in addition to the boundary state (see
+  // `JsirDataFlowAnalysis::EmplaceFunctionDefinitionCfgEdges()`). This is
+  // designed for forward analyses.
+  //
+  // If false, the entry states of the params and the body are the boundary
+  // state only (see `JsirDataFlowAnalysis::InitializeBoundaryBlock()`), i.e.,
+  // a function is analyzed independently of the code around its definition.
+  bool connect_function_definitions_to_bodies = false;
+};
+
 // A dataflow analysis API that attaches lattices to both values and operations.
 // This analysis supports both forward and backward analysis.
 template <typename ValueT, typename StateT, DataflowDirection direction>
@@ -339,8 +353,9 @@ class JsirDataFlowAnalysis : public mlir::DataFlowAnalysis,
                              public JsirDenseStates<JsirStateRef<StateT>>,
                              public JsirSparseStates<JsirStateRef<ValueT>> {
  public:
-  explicit JsirDataFlowAnalysis(mlir::DataFlowSolver& solver)
-      : mlir::DataFlowAnalysis(solver), solver_(solver) {
+  explicit JsirDataFlowAnalysis(mlir::DataFlowSolver& solver,
+                                JsirDataFlowAnalysisOptions options = {})
+      : mlir::DataFlowAnalysis(solver), solver_(solver), options_(options) {
     registerAnchorKind<JsirGeneralCfgEdge>();
   }
 
@@ -651,12 +666,35 @@ class JsirDataFlowAnalysis : public mlir::DataFlowAnalysis,
 
   mlir::LogicalResult initialize(mlir::Operation* op) override;
 
+  // If `JsirDataFlowAnalysisOptions::connect_function_definitions_to_bodies`,
+  // connects a function-like op (`JsirFunctionOpInterface`: function
+  // declarations and expressions, arrow functions, object and class methods)
+  // to its params and body with CFG edges, so that the state at the point
+  // where the function is *defined* flows into the params and the body (joined
+  // with the boundary state at their entries).
+  //
+  // As a result, variables captured from enclosing scopes (closures) carry
+  // their state at the definition. For example, in
+  //
+  //   var a = getImageData();
+  //   el.onclick = function() { leak(a); };
+  //
+  // the state of `a` flows into the body, and reaches `leak(a)`.
+  //
+  // This is a "state at the definition" approximation:
+  // - a state assigned to a captured variable *after* the definition does not
+  //   reach the body;
+  // - a function declaration's definition point is its position in the code
+  //   (not the start of the scope, where JavaScript hoists it).
+  void EmplaceFunctionDefinitionCfgEdges(mlir::Operation* op);
+
   void VisitOp(mlir::Operation* op, const StateT* input,
                JsirStateRef<StateT> output);
 
   virtual void VisitOp(mlir::Operation* op);
 
   mlir::DataFlowSolver& solver_;
+  JsirDataFlowAnalysisOptions options_;
 
   // Override `mlir::DataFlowAnalysis::visit` and redirect to `Visit{Op,Block}`.
   mlir::LogicalResult visit(mlir::ProgramPoint* point) override;
@@ -1589,6 +1627,8 @@ mlir::LogicalResult JsirDataFlowAnalysis<ValueT, StateT, direction>::initialize(
     }
   }
 
+  EmplaceFunctionDefinitionCfgEdges(op);
+
   // Get optional jump targets and label to be used during recursive
   // initialization. These variables use RAII.
   auto with_jump_targets = WithJumpTargets(maybe_jump_targets);
@@ -1602,6 +1642,73 @@ mlir::LogicalResult JsirDataFlowAnalysis<ValueT, StateT, direction>::initialize(
   }
 
   return mlir::success();
+}
+
+template <typename ValueT, typename StateT, DataflowDirection direction>
+void JsirDataFlowAnalysis<ValueT, StateT, direction>::
+    EmplaceFunctionDefinitionCfgEdges(mlir::Operation* op) {
+  if (!options_.connect_function_definitions_to_bodies) {
+    return;
+  }
+
+  auto function = llvm::dyn_cast<JsirFunctionOpInterface>(op);
+  if (function == nullptr) {
+    return;
+  }
+
+  // A function op that is not in a block (e.g., the root op of the analysis)
+  // has no program point before it, so there is no state to propagate.
+  if (op->getBlock() == nullptr) {
+    return;
+  }
+
+  mlir::Region& params = function.getParams();
+  mlir::Region& body = function.getBody();
+  if (body.empty()) {
+    return;
+  }
+
+  //   <state before the function op>
+  //     │
+  //     ├──► params region ──┐
+  //     │                    ▼
+  //     └──────────────► body region
+  //
+  // The edges into the params region and the body region start from the state
+  // before the function op, and are owned by the function op, so they are
+  // visited (and the state is propagated) whenever the function op is visited,
+  // i.e., whenever the state before the function op changes.
+  //
+  // The edge from the params region to the body region (which carries the
+  // parameter bindings) is owned by the entry block of the body instead. It is
+  // visited whenever the entry block of the body is visited: first when the
+  // block is initialized (see `InitializeBlock()`), and then whenever the state
+  // at the end of the params region changes (`VisitCfgEdge()` makes the
+  // successor of an edge depend on its predecessor). If it were owned by the
+  // function op, then the function op would be visited even if it is not
+  // executable (e.g., in dead code), because the params region, as an entry
+  // block, is always executable and starts from the boundary state.
+  //
+  // There is no edge from the end of the body, since the body is not executed
+  // at the definition.
+  MaybeEmplaceCfgEdges({
+      .from = Before(op),
+      .to = Before(body),
+      .owner = op,
+  });
+  if (params.empty()) {
+    return;
+  }
+  MaybeEmplaceCfgEdges({
+      .from = Before(op),
+      .to = Before(params),
+      .owner = op,
+  });
+  MaybeEmplaceCfgEdges({
+      .from = After(params),
+      .to = Before(body),
+      .owner = &body.front(),
+  });
 }
 
 template <typename ValueT, typename StateT, DataflowDirection direction>

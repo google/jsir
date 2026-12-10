@@ -44,8 +44,9 @@ class JsirConditionalForwardPerVarDataFlowAnalysis
   using Base = JsirConditionalForwardDataFlowAnalysis<ValueT, StateT>;
 
   explicit JsirConditionalForwardPerVarDataFlowAnalysis(
-      mlir::DataFlowSolver &solver, const BabelScopes *scopes)
-      : Base(solver), scopes_(*scopes) {}
+      mlir::DataFlowSolver &solver, const BabelScopes *scopes,
+      JsirDataFlowAnalysisOptions options = {})
+      : Base(solver, options), scopes_(*scopes) {}
 
   template <typename OpT>
   using OperandStates =
