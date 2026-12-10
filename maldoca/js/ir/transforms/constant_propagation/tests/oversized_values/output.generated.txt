@@ -1,0 +1,5 @@
+// SOURCE:      // Small values are folded.
+// SOURCE-NEXT: 1024n;
+// SOURCE-NEXT: // Results too large to represent are left unfolded.
+// SOURCE-NEXT: 1n << 1048575n;
+// SOURCE-NEXT: 1n << 10000000000000n;

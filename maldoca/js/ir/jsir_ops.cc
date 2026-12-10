@@ -62,11 +62,19 @@ std::optional<QjsValue> MlirAttributeToQuickJsValue(JSContext *qjs_context,
       .Case([&](JsirNumericLiteralAttr val) {
         return MlirAttributeToQuickJsValue(qjs_context, val.getValue());
       })
-      .Case([&](mlir::StringAttr val) {
-        return QjsValue{
+      .Case([&](mlir::StringAttr val) -> std::optional<QjsValue> {
+        QjsValue qjs_str{
             qjs_context,
             JS_NewStringLen(qjs_context, val.data(), val.size()),
         };
+        if (JS_IsException(qjs_str.get())) {
+          // Allocation failed (e.g. the QuickJS memory limit was hit). Clear
+          // the pending exception and leave the value unfolded, rather than
+          // propagating JS_EXCEPTION into constant folding.
+          JS_FreeValue(qjs_context, JS_GetException(qjs_context));
+          return std::nullopt;
+        }
+        return qjs_str;
       })
       .Case([&](JsirStringLiteralAttr val) {
         return MlirAttributeToQuickJsValue(qjs_context, val.getValue());
@@ -96,13 +104,25 @@ std::optional<QjsValue> MlirAttributeToQuickJsValue(JSContext *qjs_context,
             qjs_context,
             JS_NewStringLen(qjs_context, val_str.data(), val_str.size()),
         };
+        if (JS_IsException(qjs_val_str.get())) {
+          // See the mlir::StringAttr case above.
+          JS_FreeValue(qjs_context, JS_GetException(qjs_context));
+          return std::nullopt;
+        }
 
         std::vector<JSValue> argv = {qjs_val_str.get()};
-        return QjsValue{
+        QjsValue qjs_big_int{
             qjs_context,
             JS_Call(qjs_context, /*func_obj=*/qjs_big_int_ctor.get(),
                     /*this_obj=*/global.get(), argv.size(), argv.data()),
         };
+        if (JS_IsException(qjs_big_int.get())) {
+          // BigInt construction failed (e.g. the QuickJS memory limit was hit).
+          // Clear the pending exception and leave the value unfolded.
+          JS_FreeValue(qjs_context, JS_GetException(qjs_context));
+          return std::nullopt;
+        }
+        return qjs_big_int;
       })
       .Default([&](mlir::Attribute val) { return std::nullopt; });
 }
@@ -141,8 +161,16 @@ std::optional<mlir::Attribute> QuickJsValueToMlirAttribute(
   }
 
   if (JS_IsString(val)) {
+    // TODO(b/595314028): Skip folding strings above a small size limit. The
+    // resulting MLIR attributes are not covered by the QuickJS memory limit.
     size_t len;
     const char *cstr = JS_ToCStringLen(qjs_context, &len, val);
+    if (cstr == nullptr) {
+      // Conversion failed (e.g. the QuickJS memory limit was hit). Leave the
+      // value unfolded instead of producing an incorrect empty string.
+      JS_FreeValue(qjs_context, JS_GetException(qjs_context));
+      return std::nullopt;
+    }
     absl::Cleanup cleanup_cstr = [&] { JS_FreeCString(qjs_context, cstr); };
 
     std::string s{cstr, len};
@@ -150,8 +178,18 @@ std::optional<mlir::Attribute> QuickJsValueToMlirAttribute(
   }
 
   if (JS_IsBigInt(qjs_context, val)) {
+    // TODO(b/595314126, b/595314028): Skip folding BigInts above a small bit
+    // length before stringifying them. Decimal conversion of values near the
+    // QuickJS size cap takes seconds, and the result is stored outside the
+    // QuickJS memory limit.
     size_t len;
     const char *cstr = JS_ToCStringLen(qjs_context, &len, val);
+    if (cstr == nullptr) {
+      // Conversion failed (e.g. the BigInt is too large to stringify). Leave
+      // the value unfolded instead of producing an empty BigInt literal.
+      JS_FreeValue(qjs_context, JS_GetException(qjs_context));
+      return std::nullopt;
+    }
     absl::Cleanup cleanup_cstr = [&] { JS_FreeCString(qjs_context, cstr); };
 
     std::string s{cstr, len};
