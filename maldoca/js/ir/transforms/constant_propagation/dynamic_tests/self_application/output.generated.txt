@@ -1,0 +1,211 @@
+// SOURCE:      function g(h) {
+// SOURCE-NEXT:   return h(h);
+// SOURCE-NEXT: }
+// SOURCE-NEXT: g(g);
+// SOURCE-NEXT: function id(x) {
+// SOURCE-NEXT:   return x;
+// SOURCE-NEXT: }
+// SOURCE-NEXT: function add(a, b) {
+// SOURCE-NEXT:   return a + b;
+// SOURCE-NEXT: }
+// SOURCE-NEXT: var r = 3;
+// SOURCE-NEXT: ================================================================
+// SOURCE-NEXT: Prelude:
+// SOURCE-NEXT: ================================================================
+// SOURCE-NEXT: ================================================================
+// SOURCE-EMPTY:
+// SOURCE-NEXT: ================================================================
+// SOURCE-NEXT: Dataflow:
+// SOURCE-NEXT: ================================================================
+// SOURCE-NEXT: jsir.file ({
+// SOURCE-NEXT:   ^bb0:
+// SOURCE-NEXT:       // <executable>
+// SOURCE-NEXT:       // State [default = <unknown>] { }
+// SOURCE-NEXT:     jsir.program {"script"} ({
+// SOURCE-NEXT:       ^bb0:
+// SOURCE-NEXT:           // <executable>
+// SOURCE-NEXT:           // State [default = <unknown>] { }
+// SOURCE-NEXT:         jsir.function_declaration {false, false, #jsir<identifier <L 4 C 9>, <L 4 C 10>, "g", 227, 228, 1, "g">} ({
+// SOURCE-NEXT:           ^bb0:
+// SOURCE-NEXT:               // <executable>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %3 = jsir.identifier_ref {"h"}
+// SOURCE-NEXT:               // %3 = <unknown>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             jsir.exprs_region_end (%3)
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:         }, {
+// SOURCE-NEXT:           ^bb0:
+// SOURCE-NEXT:               // <executable>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             jshir.block_statement ({
+// SOURCE-NEXT:               ^bb0:
+// SOURCE-NEXT:                   // <executable>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:                 %3 = jsir.identifier {"h"}
+// SOURCE-NEXT:                   // %3 = <unknown>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:                 %4 = jsir.identifier {"h"}
+// SOURCE-NEXT:                   // %4 = <unknown>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:                 %5 = jsir.call_expression (%3, %4)
+// SOURCE-NEXT:                   // %5 = <unknown>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:                 jsir.return_statement (%5)
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:             }, {
+// SOURCE-NEXT:               ^bb0:
+// SOURCE-NEXT:                   // <executable>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:             })
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:         })
+// SOURCE-NEXT:           // State [default = <unknown>] { }
+// SOURCE-NEXT:         %0 = jsir.identifier {"g"}
+// SOURCE-NEXT:           // %0 = #jsir_builtin<inline_expression_function "h", 4, #jsir_builtin<inline_expression_call #jsir<symbol_id "h", 4>, #jsir<symbol_id "h", 4>>>
+// SOURCE-NEXT:           // State [default = <unknown>] { }
+// SOURCE-NEXT:         %1 = jsir.identifier {"g"}
+// SOURCE-NEXT:           // %1 = #jsir_builtin<inline_expression_function "h", 4, #jsir_builtin<inline_expression_call #jsir<symbol_id "h", 4>, #jsir<symbol_id "h", 4>>>
+// SOURCE-NEXT:           // State [default = <unknown>] { }
+// SOURCE-NEXT:         %2 = jsir.call_expression (%0, %1)
+// SOURCE-NEXT:           // %2 = <unknown>
+// SOURCE-NEXT:           // State [default = <unknown>] { }
+// SOURCE-NEXT:         jsir.expression_statement (%2)
+// SOURCE-NEXT:           // State [default = <unknown>] { }
+// SOURCE-NEXT:         jsir.function_declaration {false, false, #jsir<identifier <L 9 C 9>, <L 9 C 11>, "id", 307, 309, 2, "id">} ({
+// SOURCE-NEXT:           ^bb0:
+// SOURCE-NEXT:               // <executable>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %3 = jsir.identifier_ref {"x"}
+// SOURCE-NEXT:               // %3 = <unknown>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             jsir.exprs_region_end (%3)
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:         }, {
+// SOURCE-NEXT:           ^bb0:
+// SOURCE-NEXT:               // <executable>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             jshir.block_statement ({
+// SOURCE-NEXT:               ^bb0:
+// SOURCE-NEXT:                   // <executable>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:                 %3 = jsir.identifier {"x"}
+// SOURCE-NEXT:                   // %3 = <unknown>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:                 jsir.return_statement (%3)
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:             }, {
+// SOURCE-NEXT:               ^bb0:
+// SOURCE-NEXT:                   // <executable>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:             })
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:         })
+// SOURCE-NEXT:           // State [default = <unknown>] { }
+// SOURCE-NEXT:         jsir.function_declaration {false, false, #jsir<identifier <L 12 C 9>, <L 12 C 12>, "add", 338, 341, 3, "add">} ({
+// SOURCE-NEXT:           ^bb0:
+// SOURCE-NEXT:               // <executable>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %3 = jsir.identifier_ref {"a"}
+// SOURCE-NEXT:               // %3 = <unknown>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %4 = jsir.identifier_ref {"b"}
+// SOURCE-NEXT:               // %4 = <unknown>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             jsir.exprs_region_end (%3, %4)
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:         }, {
+// SOURCE-NEXT:           ^bb0:
+// SOURCE-NEXT:               // <executable>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             jshir.block_statement ({
+// SOURCE-NEXT:               ^bb0:
+// SOURCE-NEXT:                   // <executable>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:                 %3 = jsir.identifier {"a"}
+// SOURCE-NEXT:                   // %3 = <unknown>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:                 %4 = jsir.identifier {"b"}
+// SOURCE-NEXT:                   // %4 = <unknown>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:                 %5 = jsir.binary_expression (%3, %4) {"+"}
+// SOURCE-NEXT:                   // %5 = <unknown>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:                 jsir.return_statement (%5)
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:             }, {
+// SOURCE-NEXT:               ^bb0:
+// SOURCE-NEXT:                   // <executable>
+// SOURCE-NEXT:                   // State [default = <unknown>] { }
+// SOURCE-NEXT:             })
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:         })
+// SOURCE-NEXT:           // State [default = <unknown>] { }
+// SOURCE-NEXT:         jsir.variable_declaration {"var"} ({
+// SOURCE-NEXT:           ^bb0:
+// SOURCE-NEXT:               // <executable>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %3 = jsir.identifier_ref {"r"}
+// SOURCE-NEXT:               // %3 = <unknown>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %4 = jsir.identifier {"add"}
+// SOURCE-NEXT:               // %4 = #jsir_builtin<inline_expression_function "a", 6, "b", 7, #jsir_builtin<inline_expression_binary_expression #jsir<symbol_id "a", 6>, #jsir<symbol_id "b", 7>, "+">>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %5 = jsir.identifier {"id"}
+// SOURCE-NEXT:               // %5 = #jsir_builtin<inline_expression_function "x", 5, #jsir<symbol_id "x", 5>>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %6 = jsir.numeric_literal {1.000000e+00 : f64}
+// SOURCE-NEXT:               // %6 = 1.000000e+00 : f64
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %7 = jsir.call_expression (%5, %6)
+// SOURCE-NEXT:               // %7 = 1.000000e+00 : f64
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %8 = jsir.identifier {"id"}
+// SOURCE-NEXT:               // %8 = #jsir_builtin<inline_expression_function "x", 5, #jsir<symbol_id "x", 5>>
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %9 = jsir.numeric_literal {2.000000e+00 : f64}
+// SOURCE-NEXT:               // %9 = 2.000000e+00 : f64
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %10 = jsir.call_expression (%8, %9)
+// SOURCE-NEXT:               // %10 = 2.000000e+00 : f64
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %11 = jsir.call_expression (%4, %7, %10)
+// SOURCE-NEXT:               // %11 = 3.000000e+00 : f64
+// SOURCE-NEXT:               // State [default = <unknown>] { }
+// SOURCE-NEXT:             %12 = jsir.variable_declarator (%3, %11)
+// SOURCE-NEXT:               // %12 = <uninitialized>
+// SOURCE-NEXT:               // State [default = <unknown>] { <r#3 : 3.000000e+00 : f64> }
+// SOURCE-NEXT:             jsir.exprs_region_end (%12)
+// SOURCE-NEXT:               // State [default = <unknown>] { <r#3 : 3.000000e+00 : f64> }
+// SOURCE-NEXT:         })
+// SOURCE-NEXT:           // State [default = <unknown>] { <r#3 : 3.000000e+00 : f64> }
+// SOURCE-NEXT:     }, {
+// SOURCE-NEXT:       ^bb0:
+// SOURCE-NEXT:           // <executable>
+// SOURCE-NEXT:           // State [default = <unknown>] { }
+// SOURCE-NEXT:     })
+// SOURCE-NEXT:       // State [default = <unknown>] { }
+// SOURCE-NEXT: })
+// SOURCE-NEXT:   // State [default = <uninitialized>] { }
+// SOURCE-NEXT: ================================================================
+// SOURCE-EMPTY:
+// SOURCE-NEXT: ================================================================
+// SOURCE-NEXT: Bindings:
+// SOURCE-NEXT: ================================================================
+// SOURCE-NEXT: g#0:
+// SOURCE-NEXT:     (h#4) => { h#4(h#4) }
+// SOURCE-NEXT: id#1:
+// SOURCE-NEXT:     (x#5) => { x#5 }
+// SOURCE-NEXT: add#2:
+// SOURCE-NEXT:     (a#6, b#7) => { (a#6 + b#7) }
+// SOURCE-NEXT: r#3:
+// SOURCE-NEXT:     add#2(id#1(1), id#1(2))
+// SOURCE-NEXT: ================================================================
+// SOURCE-EMPTY:
+// SOURCE-NEXT: ================================================================
+// SOURCE-NEXT: Computed constants:
+// SOURCE-NEXT: ================================================================
+// SOURCE-NEXT: From [380, 385): `id(1)` -> `1`
+// SOURCE-NEXT: From [387, 392): `id(2)` -> `2`
+// SOURCE-NEXT: From [376, 393): `add(id(1), id(2))` -> `3`
+// SOURCE-NEXT: ================================================================

@@ -1,0 +1,3 @@
+// RUN: jsir_gen --input_file %S/input.js \
+// RUN:     --passes "source2ast,extract_prelude,erase_comments,ast2jsir,dynconstprop,jsir2ast,ast2source" \
+// RUN:   | FileCheck --check-prefix SOURCE %S/output.generated.txt
