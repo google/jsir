@@ -26,9 +26,8 @@ import lit.formats
 
 config.name = "JSIR"
 config.suffixes = [".js", ".lit", ".mlir", ".txt"]
-config.test_format = lit.formats.ShTest(
-    execute_external=True, force_execute_external=True
-)
+# The RUN lines only use features of the internal shell of lit.
+config.test_format = lit.formats.ShTest()
 
 runfiles_dir = pathlib.Path(os.environ["RUNFILES_DIR"])
 
