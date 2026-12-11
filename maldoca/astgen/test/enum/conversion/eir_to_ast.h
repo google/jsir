@@ -15,18 +15,23 @@
 #ifndef MALDOCA_ASTGEN_TEST_ENUM_CONVERSION_EIR_TO_AST_H_
 #define MALDOCA_ASTGEN_TEST_ENUM_CONVERSION_EIR_TO_AST_H_
 
+#include <cstddef>
 #include <memory>
 
 #include "mlir/IR/Operation.h"
 #include "absl/status/statusor.h"
+#include "maldoca/astgen/ir_to_ast_util.h"
 #include "maldoca/astgen/test/enum/ast.generated.h"
 #include "maldoca/astgen/test/enum/ir.h"
 
 namespace maldoca {
 
-class EirToAst {
+class EirToAst : public IrToAst {
  public:
-  static absl::StatusOr<std::unique_ptr<ENode>> VisitNode(EirNodeOp op);
+  using IrToAst::IrToAst;
+
+  absl::StatusOr<std::unique_ptr<ENode>> VisitNode(
+      EirNodeOp op, size_t current_depth = 0) const;
 
   template <typename T, typename... Args>
   static std::unique_ptr<T> Create(mlir::Operation *op, Args &&...args) {

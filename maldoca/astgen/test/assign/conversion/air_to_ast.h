@@ -15,28 +15,32 @@
 #ifndef MALDOCA_ASTGEN_TEST_ASSIGN_CONVERSION_AIR_TO_AST_H_
 #define MALDOCA_ASTGEN_TEST_ASSIGN_CONVERSION_AIR_TO_AST_H_
 
+#include <cstddef>
 #include <memory>
 
 #include "mlir/IR/Operation.h"
 #include "absl/status/statusor.h"
+#include "maldoca/astgen/ir_to_ast_util.h"
 #include "maldoca/astgen/test/assign/ast.generated.h"
 #include "maldoca/astgen/test/assign/ir.h"
 
 namespace maldoca {
 
-class AirToAst {
+class AirToAst : public IrToAst {
  public:
-  static absl::StatusOr<std::unique_ptr<AExpression>> VisitExpression(
-      AirExpressionOpInterface op);
+  using IrToAst::IrToAst;
 
-  static absl::StatusOr<std::unique_ptr<AIdentifier>> VisitIdentifier(
-      AirIdentifierOp op);
+  absl::StatusOr<std::unique_ptr<AExpression>> VisitExpression(
+      AirExpressionOpInterface op, size_t current_depth = 0) const;
 
-  static absl::StatusOr<std::unique_ptr<AIdentifier>> VisitIdentifierRef(
-      AirIdentifierRefOp op);
+  absl::StatusOr<std::unique_ptr<AIdentifier>> VisitIdentifier(
+      AirIdentifierOp op, size_t current_depth = 0) const;
 
-  static absl::StatusOr<std::unique_ptr<AAssignment>> VisitAssignment(
-      AirAssignmentOp op);
+  absl::StatusOr<std::unique_ptr<AIdentifier>> VisitIdentifierRef(
+      AirIdentifierRefOp op, size_t current_depth = 0) const;
+
+  absl::StatusOr<std::unique_ptr<AAssignment>> VisitAssignment(
+      AirAssignmentOp op, size_t current_depth = 0) const;
 
   template <typename T, typename... Args>
   static std::unique_ptr<T> Create(mlir::Operation *op, Args &&...args) {

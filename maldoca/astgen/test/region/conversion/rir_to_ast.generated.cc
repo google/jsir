@@ -22,6 +22,7 @@
 
 #include "maldoca/astgen/test/region/conversion/rir_to_ast.h"
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -56,18 +57,24 @@
 namespace maldoca {
 
 absl::StatusOr<std::unique_ptr<RExpr>>
-RirToAst::VisitExpr(RirExprOp op) {
+RirToAst::VisitExpr(RirExprOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   return Create<RExpr>(
       op);
 }
 
 absl::StatusOr<std::unique_ptr<RStmt>>
-RirToAst::VisitStmt(RirStmtOp op) {
+RirToAst::VisitStmt(RirStmtOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto expr,
       Convert(
           op.getExpr(),
-          ToOpConverter(VisitExpr)
+          MakeOpConverter<&RirToAst::VisitExpr>(current_depth + 1)
       )
   );
   return Create<RStmt>(
@@ -76,13 +83,16 @@ RirToAst::VisitStmt(RirStmtOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<RNode>>
-RirToAst::VisitNode(RirNodeOp op) {
+RirToAst::VisitNode(RirNodeOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto expr,
       Convert(
           op.getExpr(),
           ExprRegion<RirExprRegionEndOp>(
-              ToOpConverter(VisitExpr)
+              MakeOpConverter<&RirToAst::VisitExpr>(current_depth + 1)
           )
       )
   );
@@ -92,7 +102,7 @@ RirToAst::VisitNode(RirNodeOp op) {
           op.getOptionalExpr(),
           Nullable(
               ExprRegion<RirExprRegionEndOp>(
-                  ToOpConverter(VisitExpr)
+                  MakeOpConverter<&RirToAst::VisitExpr>(current_depth + 1)
               )
           )
       )
@@ -103,7 +113,7 @@ RirToAst::VisitNode(RirNodeOp op) {
           op.getExprs(),
           ExprsRegion<RirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitExpr)
+                  MakeOpConverter<&RirToAst::VisitExpr>(current_depth + 1)
               )
           )
       )
@@ -113,7 +123,7 @@ RirToAst::VisitNode(RirNodeOp op) {
       Convert(
           op.getStmt(),
           StmtRegion(
-              ToOpConverter(VisitStmt)
+              MakeOpConverter<&RirToAst::VisitStmt>(current_depth + 1)
           )
       )
   );
@@ -123,7 +133,7 @@ RirToAst::VisitNode(RirNodeOp op) {
           op.getOptionalStmt(),
           Nullable(
               StmtRegion(
-                  ToOpConverter(VisitStmt)
+                  MakeOpConverter<&RirToAst::VisitStmt>(current_depth + 1)
               )
           )
       )
@@ -134,7 +144,7 @@ RirToAst::VisitNode(RirNodeOp op) {
           op.getStmts(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitStmt)
+                  MakeOpConverter<&RirToAst::VisitStmt>(current_depth + 1)
               )
           )
       )

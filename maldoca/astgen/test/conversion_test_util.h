@@ -15,6 +15,7 @@
 #ifndef MALDOCA_ASTGEN_TEST_CONVERSION_TEST_UTIL_H_
 #define MALDOCA_ASTGEN_TEST_CONVERSION_TEST_UTIL_H_
 
+#include <cstddef>
 #include <functional>
 #include <memory>
 #include <sstream>
@@ -32,6 +33,13 @@
 #include "maldoca/base/testing/status_matchers.h"
 
 namespace maldoca {
+
+template <typename IrToAstT, typename NodeT, typename OpT>
+std::function<absl::StatusOr<std::unique_ptr<NodeT>>(OpT)> MakeIrToAstVisit(
+    absl::StatusOr<std::unique_ptr<NodeT>> (IrToAstT::*visit)(OpT, size_t)
+        const) {
+  return [visit](OpT op) { return (IrToAstT().*visit)(op, 0); };
+}
 
 template <typename NodeT, typename OpT, typename AstToIr>
 struct ConversionTestCase {

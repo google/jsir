@@ -15,6 +15,7 @@
 #include "maldoca/js/ir/conversion/utils.h"
 
 #include <memory>
+#include <optional>
 #include <utility>
 
 #include "mlir/Dialect/ControlFlow/IR/ControlFlow.h"
@@ -23,7 +24,9 @@
 #include "mlir/IR/MLIRContext.h"
 #include "mlir/IR/OwningOpRef.h"
 #include "mlir/IR/Verifier.h"
+#include "absl/status/status.h"
 #include "absl/status/statusor.h"
+#include "absl/strings/str_format.h"
 #include "maldoca/base/ret_check.h"
 #include "maldoca/js/ast/ast.generated.h"
 #include "maldoca/js/ir/conversion/ast_to_jsir.h"
@@ -48,8 +51,15 @@ absl::StatusOr<mlir::OwningOpRef<JsirFileOp>> AstToJshirFile(
   return std::move(hir_file);
 }
 
-absl::StatusOr<std::unique_ptr<JsFile>> JshirFileToAst(JsirFileOp hir_file) {
-  return JsirToAst::VisitFile(hir_file);
+absl::StatusOr<std::unique_ptr<JsFile>> JshirFileToAst(
+    JsirFileOp hir_file, std::optional<int> max_recursion_depth) {
+  if (max_recursion_depth.has_value() && *max_recursion_depth < 0) {
+    return absl::InvalidArgumentError(absl::StrFormat(
+        "max_recursion_depth must be non-negative, got %d.",
+        *max_recursion_depth));
+  }
+  const JsirToAst converter(max_recursion_depth);
+  return converter.VisitFile(hir_file);
 }
 
 void LoadNecessaryDialects(mlir::MLIRContext &context) {

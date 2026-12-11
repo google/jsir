@@ -22,6 +22,7 @@
 
 #include "maldoca/astgen/test/split/conversion/sir_to_ast.h"
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -56,20 +57,20 @@
 namespace maldoca {
 
 absl::StatusOr<std::unique_ptr<SExpression>>
-SirToAst::VisitExpression(SirExpressionOpInterface op) {
+SirToAst::VisitExpression(SirExpressionOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<SExpression>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](SirIdentifierOp op) {
-      return VisitIdentifier(op);
+      return VisitIdentifier(op, current_depth);
     })
     .Case([&](SirCallOp op) {
-      return VisitCall(op);
+      return VisitCall(op, current_depth);
     })
     .Case([&](SirMemberOp op) {
-      return VisitMember(op);
+      return VisitMember(op, current_depth);
     })
     .Case([&](SirParenOp op) {
-      return VisitParen(op);
+      return VisitParen(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -77,14 +78,14 @@ SirToAst::VisitExpression(SirExpressionOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<SPattern>>
-SirToAst::VisitPatternRef(SirPatternRefOpInterface op) {
+SirToAst::VisitPatternRef(SirPatternRefOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<SPattern>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](SirIdentifierRefOp op) {
-      return VisitIdentifierRef(op);
+      return VisitIdentifierRef(op, current_depth);
     })
     .Case([&](SirParenRefOp op) {
-      return VisitParenRef(op);
+      return VisitParenRef(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -92,17 +93,17 @@ SirToAst::VisitPatternRef(SirPatternRefOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<SStatement>>
-SirToAst::VisitStatement(SirStatementOpInterface op) {
+SirToAst::VisitStatement(SirStatementOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<SStatement>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](SirDeclarationOp op) {
-      return VisitDeclaration(op);
+      return VisitDeclaration(op, current_depth);
     })
     .Case([&](SirExpressionStatementOp op) {
-      return VisitExpressionStatement(op);
+      return VisitExpressionStatement(op, current_depth);
     })
     .Case([&](SirLoopOp op) {
-      return VisitLoop(op);
+      return VisitLoop(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -110,7 +111,10 @@ SirToAst::VisitStatement(SirStatementOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<SIdentifier>>
-SirToAst::VisitIdentifier(SirIdentifierOp op) {
+SirToAst::VisitIdentifier(SirIdentifierOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto name,
       Convert(
@@ -124,7 +128,10 @@ SirToAst::VisitIdentifier(SirIdentifierOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<SIdentifier>>
-SirToAst::VisitIdentifierRef(SirIdentifierRefOp op) {
+SirToAst::VisitIdentifierRef(SirIdentifierRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto name,
       Convert(
@@ -138,12 +145,15 @@ SirToAst::VisitIdentifierRef(SirIdentifierRefOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<SCall>>
-SirToAst::VisitCall(SirCallOp op) {
+SirToAst::VisitCall(SirCallOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto callee,
       Convert(
           op.getCallee(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&SirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<SCall>(
@@ -152,12 +162,15 @@ SirToAst::VisitCall(SirCallOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<SDeclaration>>
-SirToAst::VisitDeclaration(SirDeclarationOp op) {
+SirToAst::VisitDeclaration(SirDeclarationOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto id,
       Convert(
           op.getIdAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&SirToAst::VisitIdentifierAttr>()
       )
   );
   return Create<SDeclaration>(
@@ -166,12 +179,15 @@ SirToAst::VisitDeclaration(SirDeclarationOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<SExpressionStatement>>
-SirToAst::VisitExpressionStatement(SirExpressionStatementOp op) {
+SirToAst::VisitExpressionStatement(SirExpressionStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto expression,
       Convert(
           op.getExpression(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&SirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<SExpressionStatement>(
@@ -180,12 +196,15 @@ SirToAst::VisitExpressionStatement(SirExpressionStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<SMember>>
-SirToAst::VisitMember(SirMemberOp op) {
+SirToAst::VisitMember(SirMemberOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto object,
       Convert(
           op.getObject(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&SirToAst::VisitExpression>(current_depth + 1)
       )
   );
   std::unique_ptr<SExpression> property;
@@ -204,7 +223,7 @@ SirToAst::VisitMember(SirMemberOp op) {
         property,
         Convert(
             op.getComputedProperty(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&SirToAst::VisitExpression>(current_depth + 1)
         )
     );
   } else {
@@ -218,12 +237,15 @@ SirToAst::VisitMember(SirMemberOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<SProperty>>
-SirToAst::VisitProperty(SirPropertyOp op) {
+SirToAst::VisitProperty(SirPropertyOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto value_ir,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&SirToAst::VisitExpression>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(auto value, (DynCastAstNode<std::variant<std::unique_ptr<SExpression>, std::unique_ptr<SPattern>>>(std::move(value_ir))));
@@ -233,12 +255,15 @@ SirToAst::VisitProperty(SirPropertyOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<SProperty>>
-SirToAst::VisitPropertyRef(SirPropertyRefOp op) {
+SirToAst::VisitPropertyRef(SirPropertyRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto value_ir,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitPatternRef)
+          MakeOpConverter<&SirToAst::VisitPatternRef>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(auto value, (DynCastAstNode<std::variant<std::unique_ptr<SExpression>, std::unique_ptr<SPattern>>>(std::move(value_ir))));
@@ -248,7 +273,10 @@ SirToAst::VisitPropertyRef(SirPropertyRefOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<SLoop>>
-SirToAst::VisitLoop(SirLoopOp op) {
+SirToAst::VisitLoop(SirLoopOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   std::optional<std::variant<std::unique_ptr<SDeclaration>, std::unique_ptr<SExpression>>> init;
   if (!op.getInitDeclaration().empty()) {
     ABSL_ASSIGN_OR_RETURN(
@@ -256,7 +284,7 @@ SirToAst::VisitLoop(SirLoopOp op) {
         Convert(
             op.getInitDeclaration(),
             StmtRegion(
-                ToOpConverter(VisitDeclaration)
+                MakeOpConverter<&SirToAst::VisitDeclaration>(current_depth + 1)
             )
         )
     );
@@ -268,7 +296,7 @@ SirToAst::VisitLoop(SirLoopOp op) {
         Convert(
             op.getInitExpression(),
             ExprRegion<SirExprRegionEndOp>(
-                ToOpConverter(VisitExpression)
+                MakeOpConverter<&SirToAst::VisitExpression>(current_depth + 1)
             )
         )
     );
@@ -281,7 +309,7 @@ SirToAst::VisitLoop(SirLoopOp op) {
         Convert(
             op.getLeftDeclaration(),
             StmtRegion(
-                ToOpConverter(VisitDeclaration)
+                MakeOpConverter<&SirToAst::VisitDeclaration>(current_depth + 1)
             )
         )
     );
@@ -292,7 +320,7 @@ SirToAst::VisitLoop(SirLoopOp op) {
         auto left_pattern_ast,
         Convert(
             op.getLeftPattern(),
-            ToOpConverter(VisitPatternRef)
+            MakeOpConverter<&SirToAst::VisitPatternRef>(current_depth + 1)
         )
     );
     left.emplace(std::in_place_index<1>, std::move(left_pattern_ast));
@@ -305,7 +333,7 @@ SirToAst::VisitLoop(SirLoopOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&SirToAst::VisitStatement>(current_depth + 1)
           )
       )
   );
@@ -317,12 +345,15 @@ SirToAst::VisitLoop(SirLoopOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<SParen>>
-SirToAst::VisitParen(SirParenOp op) {
+SirToAst::VisitParen(SirParenOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto expression,
       Convert(
           op.getExpression(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&SirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<SParen>(
@@ -331,14 +362,17 @@ SirToAst::VisitParen(SirParenOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<SParen>>
-SirToAst::VisitParenRef(SirParenRefOp op) {
+SirToAst::VisitParenRef(SirParenRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto expression_ir,
       Convert(
           op.getExpression(),
           OpVariant(
-              ToOpConverter(VisitPatternRef),
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&SirToAst::VisitPatternRef>(current_depth + 1),
+              MakeOpConverter<&SirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -349,15 +383,18 @@ SirToAst::VisitParenRef(SirParenRefOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<SSpecifier>>
-SirToAst::VisitSpecifier(SirSpecifierOp op) {
+SirToAst::VisitSpecifier(SirSpecifierOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto local,
       Convert(
           op.getLocal(),
           Nullable<SirNoneOp>(
               OpVariant(
-                  ToOpConverter(VisitIdentifierRef),
-                  ToOpConverter(VisitCall)
+                  MakeOpConverter<&SirToAst::VisitIdentifierRef>(current_depth + 1),
+                  MakeOpConverter<&SirToAst::VisitCall>(current_depth + 1)
               )
           )
       )

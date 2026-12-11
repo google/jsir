@@ -43,39 +43,40 @@
 namespace maldoca {
 
 absl::StatusOr<std::unique_ptr<JsInterpreterDirective>>
-JsirToAst::VisitInterpreterDirectiveAttr(JsirInterpreterDirectiveAttr attr) {
+JsirToAst::VisitInterpreterDirectiveAttr(
+    JsirInterpreterDirectiveAttr attr) const {
   return Create<JsInterpreterDirective>(attr, attr.getValue().str());
 }
 
 absl::StatusOr<std::unique_ptr<JsIdentifier>> JsirToAst::VisitIdentifierAttr(
-    JsirIdentifierAttr attr) {
+    JsirIdentifierAttr attr) const {
   return Create<JsIdentifier>(attr, attr.getName().str());
 }
 
 absl::StatusOr<std::unique_ptr<JsPrivateName>> JsirToAst::VisitPrivateNameAttr(
-    JsirPrivateNameAttr attr) {
+    JsirPrivateNameAttr attr) const {
   ABSL_ASSIGN_OR_RETURN(auto id, VisitIdentifierAttr(attr.getId()));
   return Create<JsPrivateName>(attr, std::move(id));
 }
 
 absl::StatusOr<std::unique_ptr<JsStringLiteral>>
-JsirToAst::VisitStringLiteralAttr(JsirStringLiteralAttr attr) {
+JsirToAst::VisitStringLiteralAttr(JsirStringLiteralAttr attr) const {
   return Create<JsStringLiteral>(attr, attr.getValue().str());
 }
 
 absl::StatusOr<std::unique_ptr<JsNumericLiteral>>
-JsirToAst::VisitNumericLiteralAttr(JsirNumericLiteralAttr attr) {
+JsirToAst::VisitNumericLiteralAttr(JsirNumericLiteralAttr attr) const {
   return Create<JsNumericLiteral>(attr, attr.getValue().getValueAsDouble());
 }
 
 absl::StatusOr<std::unique_ptr<JsBigIntLiteral>>
-JsirToAst::VisitBigIntLiteralAttr(JsirBigIntLiteralAttr attr) {
+JsirToAst::VisitBigIntLiteralAttr(JsirBigIntLiteralAttr attr) const {
   return Create<JsBigIntLiteral>(attr, attr.getValue().str());
 }
 
 absl::StatusOr<std::variant<std::unique_ptr<JsIdentifier>,
                             std::unique_ptr<JsStringLiteral>>>
-JsirToAst::GetIdentifierOrStringLiteral(mlir::Attribute attr) {
+JsirToAst::GetIdentifierOrStringLiteral(mlir::Attribute attr) const {
   if (auto identifier = mlir::dyn_cast<JsirIdentifierAttr>(attr)) {
     return VisitIdentifierAttr(identifier);
   } else if (auto string_literal =
@@ -87,7 +88,7 @@ JsirToAst::GetIdentifierOrStringLiteral(mlir::Attribute attr) {
 }
 
 absl::StatusOr<std::unique_ptr<JsImportSpecifier>>
-JsirToAst::VisitImportSpecifierAttr(JsirImportSpecifierAttr attr) {
+JsirToAst::VisitImportSpecifierAttr(JsirImportSpecifierAttr attr) const {
   ABSL_ASSIGN_OR_RETURN(auto imported,
                         GetIdentifierOrStringLiteral(attr.getImported()));
   ABSL_ASSIGN_OR_RETURN(auto local, VisitIdentifierAttr(attr.getLocal()));
@@ -96,27 +97,27 @@ JsirToAst::VisitImportSpecifierAttr(JsirImportSpecifierAttr attr) {
 
 absl::StatusOr<std::unique_ptr<JsImportDefaultSpecifier>>
 JsirToAst::VisitImportDefaultSpecifierAttr(
-    JsirImportDefaultSpecifierAttr attr) {
+    JsirImportDefaultSpecifierAttr attr) const {
   ABSL_ASSIGN_OR_RETURN(auto local, VisitIdentifierAttr(attr.getLocal()));
   return Create<JsImportDefaultSpecifier>(attr, std::move(local));
 }
 
 absl::StatusOr<std::unique_ptr<JsImportNamespaceSpecifier>>
 JsirToAst::VisitImportNamespaceSpecifierAttr(
-    JsirImportNamespaceSpecifierAttr attr) {
+    JsirImportNamespaceSpecifierAttr attr) const {
   ABSL_ASSIGN_OR_RETURN(auto local, VisitIdentifierAttr(attr.getLocal()));
   return Create<JsImportNamespaceSpecifier>(attr, std::move(local));
 }
 
 absl::StatusOr<std::unique_ptr<JsImportAttribute>>
-JsirToAst::VisitImportAttributeAttr(JsirImportAttributeAttr attr) {
+JsirToAst::VisitImportAttributeAttr(JsirImportAttributeAttr attr) const {
   ABSL_ASSIGN_OR_RETURN(auto key, VisitIdentifierAttr(attr.getKey()));
   ABSL_ASSIGN_OR_RETURN(auto value, VisitStringLiteralAttr(attr.getValue()));
   return Create<JsImportAttribute>(attr, std::move(key), std::move(value));
 }
 
 absl::StatusOr<std::unique_ptr<JsComment>> JsirToAst::VisitCommentAttr(
-    JsirCommentAttrInterface attr) {
+    JsirCommentAttrInterface attr) const {
   if (auto comment_line_attr = mlir::dyn_cast<JsirCommentLineAttr>(attr)) {
     JsirLocationAttr mlir_loc = comment_line_attr.getLoc();
 

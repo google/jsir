@@ -15,23 +15,30 @@
 #ifndef MALDOCA_ASTGEN_TEST_REGION_CONVERSION_RIR_TO_AST_H_
 #define MALDOCA_ASTGEN_TEST_REGION_CONVERSION_RIR_TO_AST_H_
 
+#include <cstddef>
 #include <memory>
 #include <utility>
 
 #include "mlir/IR/Operation.h"
 #include "absl/status/statusor.h"
+#include "maldoca/astgen/ir_to_ast_util.h"
 #include "maldoca/astgen/test/region/ast.generated.h"
 #include "maldoca/astgen/test/region/ir.h"
 
 namespace maldoca {
 
-class RirToAst {
+class RirToAst : public IrToAst {
  public:
-  static absl::StatusOr<std::unique_ptr<RExpr>> VisitExpr(RirExprOp op);
+  using IrToAst::IrToAst;
 
-  static absl::StatusOr<std::unique_ptr<RStmt>> VisitStmt(RirStmtOp op);
+  absl::StatusOr<std::unique_ptr<RExpr>> VisitExpr(
+      RirExprOp op, size_t current_depth = 0) const;
 
-  static absl::StatusOr<std::unique_ptr<RNode>> VisitNode(RirNodeOp op);
+  absl::StatusOr<std::unique_ptr<RStmt>> VisitStmt(
+      RirStmtOp op, size_t current_depth = 0) const;
+
+  absl::StatusOr<std::unique_ptr<RNode>> VisitNode(
+      RirNodeOp op, size_t current_depth = 0) const;
 
  private:
   template <typename T, typename... Args>

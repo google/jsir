@@ -15,6 +15,7 @@
 #ifndef MALDOCA_ASTGEN_IR_TO_AST_UTIL_H_
 #define MALDOCA_ASTGEN_IR_TO_AST_UTIL_H_
 
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -34,9 +35,11 @@
 #include "mlir/IR/Region.h"
 #include "mlir/IR/Value.h"
 #include "mlir/IR/ValueRange.h"
+#include "absl/base/attributes.h"
 #include "absl/status/status.h"
 #include "absl/status/status_macros.h"
 #include "absl/status/statusor.h"
+#include "absl/strings/str_format.h"
 #include "absl/strings/string_view.h"
 #include "nlohmann/json.hpp"
 #include "maldoca/astgen/mlir_json_utils.h"
@@ -239,7 +242,7 @@ ToOpConverter<mlir::Operation*, std::variant<T...>> OpVariant(
             absl::InvalidArgumentError("No variant matched.");
         (
             [&] {
-              if (!matched) {
+              if (!matched && absl::IsInvalidArgument(last_error)) {
                 auto val_or = converters(op);
                 if (val_or.ok()) {
                   matched = true;
@@ -451,7 +454,7 @@ ToAttrConverter<mlir::Attribute, std::variant<T...>> AttrVariant(
             absl::InvalidArgumentError("No variant matched.");
         (
             [&] {
-              if (!matched) {
+              if (!matched && absl::IsInvalidArgument(last_error)) {
                 auto val_or = converters(attr);
                 if (val_or.ok()) {
                   matched = true;
@@ -684,6 +687,93 @@ inline ToAttrConverter<mlir::DictionaryAttr, nlohmann::json> ToJson() {
         return MlirAttrToJson(attr);
       });
 }
+
+namespace internal {
+
+template <typename MethodT>
+struct MemberOpVisitTraits;
+
+template <typename ClassT, typename OpT, typename RetT>
+struct MemberOpVisitTraits<absl::StatusOr<RetT> (ClassT::*)(OpT, size_t)
+                               const> {
+  using Class = ClassT;
+  using Op = OpT;
+  using Ret = RetT;
+};
+
+template <typename MethodT>
+struct MemberAttrVisitTraits;
+
+template <typename ClassT, typename AttrT, typename RetT>
+struct MemberAttrVisitTraits<absl::StatusOr<RetT> (ClassT::*)(AttrT) const> {
+  using Class = ClassT;
+  using Attr = AttrT;
+  using Ret = RetT;
+};
+
+}  // namespace internal
+
+// Base class for generated IR-to-AST converters. Holds the optional recursion
+// depth limit and creates typed op/attr converters that pass `current_depth`
+// down the call stack without mutable class state.
+class IrToAst {
+ public:
+  explicit IrToAst(std::optional<int> max_recursion_depth = std::nullopt)
+      : max_recursion_depth_(max_recursion_depth) {}
+
+  std::optional<int> max_recursion_depth() const {
+    return max_recursion_depth_;
+  }
+
+ protected:
+  bool ExceedsRecursionDepth(size_t current_depth) const {
+    return max_recursion_depth_.has_value() &&
+           (*max_recursion_depth_ < 0 ||
+            current_depth > static_cast<size_t>(*max_recursion_depth_));
+  }
+
+  ABSL_ATTRIBUTE_NOINLINE absl::Status MakeRecursionDepthError(
+      size_t current_depth) const {
+    if (!max_recursion_depth_.has_value()) {
+      return absl::InternalError(
+          "MakeRecursionDepthError called without max_recursion_depth set.");
+    }
+    if (*max_recursion_depth_ < 0) {
+      return absl::InvalidArgumentError(absl::StrFormat(
+          "max_recursion_depth must be non-negative, got %d.",
+          *max_recursion_depth_));
+    }
+    return absl::ResourceExhaustedError(absl::StrFormat(
+        "IR exceeded recursion depth limit. Depth: %zu, limit: %d",
+        current_depth, *max_recursion_depth_));
+  }
+
+  template <auto Visit>
+  auto MakeOpConverter(size_t next_depth) const {
+    using Traits = internal::MemberOpVisitTraits<decltype(Visit)>;
+    using Derived = typename Traits::Class;
+    using OpT = typename Traits::Op;
+    using T = typename Traits::Ret;
+    return ToOpConverter<OpT, T>(
+        [this, next_depth](OpT op) -> absl::StatusOr<T> {
+          return (static_cast<const Derived*>(this)->*Visit)(op, next_depth);
+        });
+  }
+
+  template <auto Visit>
+  auto MakeAttrConverter() const {
+    using Traits = internal::MemberAttrVisitTraits<decltype(Visit)>;
+    using Derived = typename Traits::Class;
+    using AttrT = typename Traits::Attr;
+    using T = typename Traits::Ret;
+    return ToAttrConverter<AttrT, T>([this](AttrT attr) -> absl::StatusOr<T> {
+      return (static_cast<const Derived*>(this)->*Visit)(attr);
+    });
+  }
+
+ private:
+  const std::optional<int> max_recursion_depth_;
+};
 
 }  // namespace maldoca
 

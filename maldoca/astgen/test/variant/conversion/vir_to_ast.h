@@ -15,27 +15,32 @@
 #ifndef MALDOCA_ASTGEN_TEST_VARIANT_CONVERSION_VIR_TO_AST_H_
 #define MALDOCA_ASTGEN_TEST_VARIANT_CONVERSION_VIR_TO_AST_H_
 
+#include <cstddef>
 #include <memory>
 
 #include "mlir/IR/Operation.h"
 #include "absl/status/statusor.h"
+#include "maldoca/astgen/ir_to_ast_util.h"
 #include "maldoca/astgen/test/variant/ast.generated.h"
 #include "maldoca/astgen/test/variant/ir.h"
 
 namespace maldoca {
 
-class VirToAst {
+class VirToAst : public IrToAst {
  public:
-  static absl::StatusOr<std::unique_ptr<VBaseClass>> VisitBaseClass(
-      VirBaseClassOpInterface op);
+  using IrToAst::IrToAst;
 
-  static absl::StatusOr<std::unique_ptr<VDerivedClass1>> VisitDerivedClass1(
-      VirDerivedClass1Op op);
+  absl::StatusOr<std::unique_ptr<VBaseClass>> VisitBaseClass(
+      VirBaseClassOpInterface op, size_t current_depth = 0) const;
 
-  static absl::StatusOr<std::unique_ptr<VDerivedClass2>> VisitDerivedClass2(
-      VirDerivedClass2Op op);
+  absl::StatusOr<std::unique_ptr<VDerivedClass1>> VisitDerivedClass1(
+      VirDerivedClass1Op op, size_t current_depth = 0) const;
 
-  static absl::StatusOr<std::unique_ptr<VNode>> VisitNode(VirNodeOp op);
+  absl::StatusOr<std::unique_ptr<VDerivedClass2>> VisitDerivedClass2(
+      VirDerivedClass2Op op, size_t current_depth = 0) const;
+
+  absl::StatusOr<std::unique_ptr<VNode>> VisitNode(
+      VirNodeOp op, size_t current_depth = 0) const;
 
  private:
   template <typename T, typename... Args>

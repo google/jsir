@@ -22,6 +22,7 @@
 
 #include "maldoca/astgen/test/variant/conversion/vir_to_ast.h"
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -56,14 +57,14 @@
 namespace maldoca {
 
 absl::StatusOr<std::unique_ptr<VBaseClass>>
-VirToAst::VisitBaseClass(VirBaseClassOpInterface op) {
+VirToAst::VisitBaseClass(VirBaseClassOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<VBaseClass>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](VirDerivedClass1Op op) {
-      return VisitDerivedClass1(op);
+      return VisitDerivedClass1(op, current_depth);
     })
     .Case([&](VirDerivedClass2Op op) {
-      return VisitDerivedClass2(op);
+      return VisitDerivedClass2(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -71,19 +72,28 @@ VirToAst::VisitBaseClass(VirBaseClassOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<VDerivedClass1>>
-VirToAst::VisitDerivedClass1(VirDerivedClass1Op op) {
+VirToAst::VisitDerivedClass1(VirDerivedClass1Op op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   return Create<VDerivedClass1>(
       op);
 }
 
 absl::StatusOr<std::unique_ptr<VDerivedClass2>>
-VirToAst::VisitDerivedClass2(VirDerivedClass2Op op) {
+VirToAst::VisitDerivedClass2(VirDerivedClass2Op op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   return Create<VDerivedClass2>(
       op);
 }
 
 absl::StatusOr<std::unique_ptr<VNode>>
-VirToAst::VisitNode(VirNodeOp op) {
+VirToAst::VisitNode(VirNodeOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto simple_variant_builtin,
       Convert(
@@ -123,8 +133,8 @@ VirToAst::VisitNode(VirNodeOp op) {
       Convert(
           op.getSimpleVariantClass(),
           OpVariant(
-              ToOpConverter(VisitDerivedClass1),
-              ToOpConverter(VisitDerivedClass2)
+              MakeOpConverter<&VirToAst::VisitDerivedClass1>(current_depth + 1),
+              MakeOpConverter<&VirToAst::VisitDerivedClass2>(current_depth + 1)
           )
       )
   );
@@ -134,8 +144,8 @@ VirToAst::VisitNode(VirNodeOp op) {
           op.getNullableVariantClass(),
           Nullable<VirNoneOp>(
               OpVariant(
-                  ToOpConverter(VisitDerivedClass1),
-                  ToOpConverter(VisitDerivedClass2)
+                  MakeOpConverter<&VirToAst::VisitDerivedClass1>(current_depth + 1),
+                  MakeOpConverter<&VirToAst::VisitDerivedClass2>(current_depth + 1)
               )
           )
       )
@@ -146,8 +156,8 @@ VirToAst::VisitNode(VirNodeOp op) {
           op.getOptionalVariantClass(),
           Nullable<VirNoneOp>(
               OpVariant(
-                  ToOpConverter(VisitDerivedClass1),
-                  ToOpConverter(VisitDerivedClass2)
+                  MakeOpConverter<&VirToAst::VisitDerivedClass1>(current_depth + 1),
+                  MakeOpConverter<&VirToAst::VisitDerivedClass2>(current_depth + 1)
               )
           )
       )

@@ -22,6 +22,7 @@
 
 #include "maldoca/js/ir/conversion/jsir_to_ast.h"
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -56,83 +57,83 @@
 namespace maldoca {
 
 absl::StatusOr<std::unique_ptr<JsProgramBodyElement>>
-JsirToAst::VisitProgramBodyElement(JsirProgramBodyElementOpInterface op) {
+JsirToAst::VisitProgramBodyElement(JsirProgramBodyElementOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<JsProgramBodyElement>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](JsirExpressionStatementOp op) {
-      return VisitExpressionStatement(op);
+      return VisitExpressionStatement(op, current_depth);
     })
     .Case([&](JshirBlockStatementOp op) {
-      return VisitBlockStatement(op);
+      return VisitBlockStatement(op, current_depth);
     })
     .Case([&](JsirEmptyStatementOp op) {
-      return VisitEmptyStatement(op);
+      return VisitEmptyStatement(op, current_depth);
     })
     .Case([&](JsirDebuggerStatementOp op) {
-      return VisitDebuggerStatement(op);
+      return VisitDebuggerStatement(op, current_depth);
     })
     .Case([&](JshirWithStatementOp op) {
-      return VisitWithStatement(op);
+      return VisitWithStatement(op, current_depth);
     })
     .Case([&](JsirReturnStatementOp op) {
-      return VisitReturnStatement(op);
+      return VisitReturnStatement(op, current_depth);
     })
     .Case([&](JshirLabeledStatementOp op) {
-      return VisitLabeledStatement(op);
+      return VisitLabeledStatement(op, current_depth);
     })
     .Case([&](JshirBreakStatementOp op) {
-      return VisitBreakStatement(op);
+      return VisitBreakStatement(op, current_depth);
     })
     .Case([&](JshirContinueStatementOp op) {
-      return VisitContinueStatement(op);
+      return VisitContinueStatement(op, current_depth);
     })
     .Case([&](JshirIfStatementOp op) {
-      return VisitIfStatement(op);
+      return VisitIfStatement(op, current_depth);
     })
     .Case([&](JshirSwitchStatementOp op) {
-      return VisitSwitchStatement(op);
+      return VisitSwitchStatement(op, current_depth);
     })
     .Case([&](JsirThrowStatementOp op) {
-      return VisitThrowStatement(op);
+      return VisitThrowStatement(op, current_depth);
     })
     .Case([&](JshirTryStatementOp op) {
-      return VisitTryStatement(op);
+      return VisitTryStatement(op, current_depth);
     })
     .Case([&](JshirWhileStatementOp op) {
-      return VisitWhileStatement(op);
+      return VisitWhileStatement(op, current_depth);
     })
     .Case([&](JshirDoWhileStatementOp op) {
-      return VisitDoWhileStatement(op);
+      return VisitDoWhileStatement(op, current_depth);
     })
     .Case([&](JshirForStatementOp op) {
-      return VisitForStatement(op);
+      return VisitForStatement(op, current_depth);
     })
     .Case([&](JshirForInStatementOp op) {
-      return VisitForInStatement(op);
+      return VisitForInStatement(op, current_depth);
     })
     .Case([&](JshirForOfStatementOp op) {
-      return VisitForOfStatement(op);
+      return VisitForOfStatement(op, current_depth);
     })
     .Case([&](JsirFunctionDeclarationOp op) {
-      return VisitFunctionDeclaration(op);
+      return VisitFunctionDeclaration(op, current_depth);
     })
     .Case([&](JsirVariableDeclarationOp op) {
-      return VisitVariableDeclaration(op);
+      return VisitVariableDeclaration(op, current_depth);
     })
     .Case([&](JsirClassDeclarationOp op) {
-      return VisitClassDeclaration(op);
+      return VisitClassDeclaration(op, current_depth);
     })
     .Case([&](JsirImportDeclarationOp op) {
-      return VisitImportDeclaration(op);
+      return VisitImportDeclaration(op, current_depth);
     })
     .Case([&](JsirExportNamedDeclarationOp op) {
-      return VisitExportNamedDeclaration(op);
+      return VisitExportNamedDeclaration(op, current_depth);
     })
     .Case([&](JsirExportDefaultDeclarationOp op) {
-      return VisitExportDefaultDeclaration(op);
+      return VisitExportDefaultDeclaration(op, current_depth);
     })
     .Case([&](JsirExportAllDeclarationOp op) {
-      return VisitExportAllDeclaration(op);
+      return VisitExportAllDeclaration(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -140,7 +141,10 @@ JsirToAst::VisitProgramBodyElement(JsirProgramBodyElementOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsDirectiveLiteral>>
-JsirToAst::VisitDirectiveLiteral(JsirDirectiveLiteralOp op) {
+JsirToAst::VisitDirectiveLiteral(JsirDirectiveLiteralOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto value,
       Convert(
@@ -154,12 +158,15 @@ JsirToAst::VisitDirectiveLiteral(JsirDirectiveLiteralOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsDirective>>
-JsirToAst::VisitDirective(JsirDirectiveOp op) {
+JsirToAst::VisitDirective(JsirDirectiveOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto value,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitDirectiveLiteral)
+          MakeOpConverter<&JsirToAst::VisitDirectiveLiteral>(current_depth + 1)
       )
   );
   return Create<JsDirective>(
@@ -168,13 +175,16 @@ JsirToAst::VisitDirective(JsirDirectiveOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsProgram>>
-JsirToAst::VisitProgram(JsirProgramOp op) {
+JsirToAst::VisitProgram(JsirProgramOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto interpreter,
       Convert(
           op.getInterpreterAttr(),
           Nullable(
-              ToAttrConverter(VisitInterpreterDirectiveAttr)
+              MakeAttrConverter<&JsirToAst::VisitInterpreterDirectiveAttr>()
           )
       )
   );
@@ -191,7 +201,7 @@ JsirToAst::VisitProgram(JsirProgramOp op) {
           op.getBody(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitProgramBodyElement)
+                  MakeOpConverter<&JsirToAst::VisitProgramBodyElement>(current_depth + 1)
               )
           )
       )
@@ -202,7 +212,7 @@ JsirToAst::VisitProgram(JsirProgramOp op) {
           op.getDirectives(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitDirective)
+                  MakeOpConverter<&JsirToAst::VisitDirective>(current_depth + 1)
               )
           )
       )
@@ -216,13 +226,16 @@ JsirToAst::VisitProgram(JsirProgramOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsFile>>
-JsirToAst::VisitFile(JsirFileOp op) {
+JsirToAst::VisitFile(JsirFileOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto program,
       Convert(
           op.getProgram(),
           StmtRegion(
-              ToOpConverter(VisitProgram)
+              MakeOpConverter<&JsirToAst::VisitProgram>(current_depth + 1)
           )
       )
   );
@@ -232,7 +245,7 @@ JsirToAst::VisitFile(JsirFileOp op) {
           op.getCommentsAttr(),
           Nullable(
               List(
-                  ToAttrConverter(VisitCommentAttr)
+                  MakeAttrConverter<&JsirToAst::VisitCommentAttr>()
               )
           )
       )
@@ -244,101 +257,101 @@ JsirToAst::VisitFile(JsirFileOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsExpression>>
-JsirToAst::VisitExpression(JsirExpressionOpInterface op) {
+JsirToAst::VisitExpression(JsirExpressionOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<JsExpression>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](JsirIdentifierOp op) {
-      return VisitIdentifier(op);
+      return VisitIdentifier(op, current_depth);
     })
     .Case([&](JsirRegExpLiteralOp op) {
-      return VisitRegExpLiteral(op);
+      return VisitRegExpLiteral(op, current_depth);
     })
     .Case([&](JsirNullLiteralOp op) {
-      return VisitNullLiteral(op);
+      return VisitNullLiteral(op, current_depth);
     })
     .Case([&](JsirStringLiteralOp op) {
-      return VisitStringLiteral(op);
+      return VisitStringLiteral(op, current_depth);
     })
     .Case([&](JsirBooleanLiteralOp op) {
-      return VisitBooleanLiteral(op);
+      return VisitBooleanLiteral(op, current_depth);
     })
     .Case([&](JsirNumericLiteralOp op) {
-      return VisitNumericLiteral(op);
+      return VisitNumericLiteral(op, current_depth);
     })
     .Case([&](JsirBigIntLiteralOp op) {
-      return VisitBigIntLiteral(op);
+      return VisitBigIntLiteral(op, current_depth);
     })
     .Case([&](JsirThisExpressionOp op) {
-      return VisitThisExpression(op);
+      return VisitThisExpression(op, current_depth);
     })
     .Case([&](JsirArrowFunctionExpressionOp op) {
-      return VisitArrowFunctionExpression(op);
+      return VisitArrowFunctionExpression(op, current_depth);
     })
     .Case([&](JsirYieldExpressionOp op) {
-      return VisitYieldExpression(op);
+      return VisitYieldExpression(op, current_depth);
     })
     .Case([&](JsirAwaitExpressionOp op) {
-      return VisitAwaitExpression(op);
+      return VisitAwaitExpression(op, current_depth);
     })
     .Case([&](JsirArrayExpressionOp op) {
-      return VisitArrayExpression(op);
+      return VisitArrayExpression(op, current_depth);
     })
     .Case([&](JsirObjectExpressionOp op) {
-      return VisitObjectExpression(op);
+      return VisitObjectExpression(op, current_depth);
     })
     .Case([&](JsirFunctionExpressionOp op) {
-      return VisitFunctionExpression(op);
+      return VisitFunctionExpression(op, current_depth);
     })
     .Case([&](JsirUnaryExpressionOp op) {
-      return VisitUnaryExpression(op);
+      return VisitUnaryExpression(op, current_depth);
     })
     .Case([&](JsirUpdateExpressionOp op) {
-      return VisitUpdateExpression(op);
+      return VisitUpdateExpression(op, current_depth);
     })
     .Case([&](JsirBinaryExpressionOp op) {
-      return VisitBinaryExpression(op);
+      return VisitBinaryExpression(op, current_depth);
     })
     .Case([&](JsirAssignmentExpressionOp op) {
-      return VisitAssignmentExpression(op);
+      return VisitAssignmentExpression(op, current_depth);
     })
     .Case([&](JshirLogicalExpressionOp op) {
-      return VisitLogicalExpression(op);
+      return VisitLogicalExpression(op, current_depth);
     })
     .Case([&](JsirMemberExpressionOp op) {
-      return VisitMemberExpression(op);
+      return VisitMemberExpression(op, current_depth);
     })
     .Case([&](JsirOptionalMemberExpressionOp op) {
-      return VisitOptionalMemberExpression(op);
+      return VisitOptionalMemberExpression(op, current_depth);
     })
     .Case([&](JshirConditionalExpressionOp op) {
-      return VisitConditionalExpression(op);
+      return VisitConditionalExpression(op, current_depth);
     })
     .Case([&](JsirCallExpressionOp op) {
-      return VisitCallExpression(op);
+      return VisitCallExpression(op, current_depth);
     })
     .Case([&](JsirOptionalCallExpressionOp op) {
-      return VisitOptionalCallExpression(op);
+      return VisitOptionalCallExpression(op, current_depth);
     })
     .Case([&](JsirNewExpressionOp op) {
-      return VisitNewExpression(op);
+      return VisitNewExpression(op, current_depth);
     })
     .Case([&](JsirSequenceExpressionOp op) {
-      return VisitSequenceExpression(op);
+      return VisitSequenceExpression(op, current_depth);
     })
     .Case([&](JsirParenthesizedExpressionOp op) {
-      return VisitParenthesizedExpression(op);
+      return VisitParenthesizedExpression(op, current_depth);
     })
     .Case([&](JsirTemplateLiteralOp op) {
-      return VisitTemplateLiteral(op);
+      return VisitTemplateLiteral(op, current_depth);
     })
     .Case([&](JsirTaggedTemplateExpressionOp op) {
-      return VisitTaggedTemplateExpression(op);
+      return VisitTaggedTemplateExpression(op, current_depth);
     })
     .Case([&](JsirClassExpressionOp op) {
-      return VisitClassExpression(op);
+      return VisitClassExpression(op, current_depth);
     })
     .Case([&](JsirMetaPropertyOp op) {
-      return VisitMetaProperty(op);
+      return VisitMetaProperty(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -346,29 +359,29 @@ JsirToAst::VisitExpression(JsirExpressionOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsPattern>>
-JsirToAst::VisitPatternRef(JsirPatternRefOpInterface op) {
+JsirToAst::VisitPatternRef(JsirPatternRefOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<JsPattern>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](JsirIdentifierRefOp op) {
-      return VisitIdentifierRef(op);
+      return VisitIdentifierRef(op, current_depth);
     })
     .Case([&](JsirMemberExpressionRefOp op) {
-      return VisitMemberExpressionRef(op);
+      return VisitMemberExpressionRef(op, current_depth);
     })
     .Case([&](JsirParenthesizedExpressionRefOp op) {
-      return VisitParenthesizedExpressionRef(op);
+      return VisitParenthesizedExpressionRef(op, current_depth);
     })
     .Case([&](JsirObjectPatternRefOp op) {
-      return VisitObjectPatternRef(op);
+      return VisitObjectPatternRef(op, current_depth);
     })
     .Case([&](JsirArrayPatternRefOp op) {
-      return VisitArrayPatternRef(op);
+      return VisitArrayPatternRef(op, current_depth);
     })
     .Case([&](JsirRestElementRefOp op) {
-      return VisitRestElementRef(op);
+      return VisitRestElementRef(op, current_depth);
     })
     .Case([&](JsirAssignmentPatternRefOp op) {
-      return VisitAssignmentPatternRef(op);
+      return VisitAssignmentPatternRef(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -376,29 +389,29 @@ JsirToAst::VisitPatternRef(JsirPatternRefOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsLVal>>
-JsirToAst::VisitLValRef(JsirLValRefOpInterface op) {
+JsirToAst::VisitLValRef(JsirLValRefOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<JsLVal>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](JsirIdentifierRefOp op) {
-      return VisitIdentifierRef(op);
+      return VisitIdentifierRef(op, current_depth);
     })
     .Case([&](JsirMemberExpressionRefOp op) {
-      return VisitMemberExpressionRef(op);
+      return VisitMemberExpressionRef(op, current_depth);
     })
     .Case([&](JsirParenthesizedExpressionRefOp op) {
-      return VisitParenthesizedExpressionRef(op);
+      return VisitParenthesizedExpressionRef(op, current_depth);
     })
     .Case([&](JsirObjectPatternRefOp op) {
-      return VisitObjectPatternRef(op);
+      return VisitObjectPatternRef(op, current_depth);
     })
     .Case([&](JsirArrayPatternRefOp op) {
-      return VisitArrayPatternRef(op);
+      return VisitArrayPatternRef(op, current_depth);
     })
     .Case([&](JsirRestElementRefOp op) {
-      return VisitRestElementRef(op);
+      return VisitRestElementRef(op, current_depth);
     })
     .Case([&](JsirAssignmentPatternRefOp op) {
-      return VisitAssignmentPatternRef(op);
+      return VisitAssignmentPatternRef(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -406,7 +419,10 @@ JsirToAst::VisitLValRef(JsirLValRefOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsIdentifier>>
-JsirToAst::VisitIdentifier(JsirIdentifierOp op) {
+JsirToAst::VisitIdentifier(JsirIdentifierOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto name,
       Convert(
@@ -420,7 +436,10 @@ JsirToAst::VisitIdentifier(JsirIdentifierOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsIdentifier>>
-JsirToAst::VisitIdentifierRef(JsirIdentifierRefOp op) {
+JsirToAst::VisitIdentifierRef(JsirIdentifierRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto name,
       Convert(
@@ -434,12 +453,15 @@ JsirToAst::VisitIdentifierRef(JsirIdentifierRefOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsPrivateName>>
-JsirToAst::VisitPrivateName(JsirPrivateNameOp op) {
+JsirToAst::VisitPrivateName(JsirPrivateNameOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto id,
       Convert(
           op.getIdAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
       )
   );
   return Create<JsPrivateName>(
@@ -448,26 +470,26 @@ JsirToAst::VisitPrivateName(JsirPrivateNameOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsLiteral>>
-JsirToAst::VisitLiteral(JsirLiteralOpInterface op) {
+JsirToAst::VisitLiteral(JsirLiteralOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<JsLiteral>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](JsirRegExpLiteralOp op) {
-      return VisitRegExpLiteral(op);
+      return VisitRegExpLiteral(op, current_depth);
     })
     .Case([&](JsirNullLiteralOp op) {
-      return VisitNullLiteral(op);
+      return VisitNullLiteral(op, current_depth);
     })
     .Case([&](JsirStringLiteralOp op) {
-      return VisitStringLiteral(op);
+      return VisitStringLiteral(op, current_depth);
     })
     .Case([&](JsirBooleanLiteralOp op) {
-      return VisitBooleanLiteral(op);
+      return VisitBooleanLiteral(op, current_depth);
     })
     .Case([&](JsirNumericLiteralOp op) {
-      return VisitNumericLiteral(op);
+      return VisitNumericLiteral(op, current_depth);
     })
     .Case([&](JsirBigIntLiteralOp op) {
-      return VisitBigIntLiteral(op);
+      return VisitBigIntLiteral(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -475,7 +497,10 @@ JsirToAst::VisitLiteral(JsirLiteralOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsRegExpLiteral>>
-JsirToAst::VisitRegExpLiteral(JsirRegExpLiteralOp op) {
+JsirToAst::VisitRegExpLiteral(JsirRegExpLiteralOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto pattern,
       Convert(
@@ -497,13 +522,19 @@ JsirToAst::VisitRegExpLiteral(JsirRegExpLiteralOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsNullLiteral>>
-JsirToAst::VisitNullLiteral(JsirNullLiteralOp op) {
+JsirToAst::VisitNullLiteral(JsirNullLiteralOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   return Create<JsNullLiteral>(
       op);
 }
 
 absl::StatusOr<std::unique_ptr<JsStringLiteral>>
-JsirToAst::VisitStringLiteral(JsirStringLiteralOp op) {
+JsirToAst::VisitStringLiteral(JsirStringLiteralOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto value,
       Convert(
@@ -517,7 +548,10 @@ JsirToAst::VisitStringLiteral(JsirStringLiteralOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsBooleanLiteral>>
-JsirToAst::VisitBooleanLiteral(JsirBooleanLiteralOp op) {
+JsirToAst::VisitBooleanLiteral(JsirBooleanLiteralOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto value,
       Convert(
@@ -531,7 +565,10 @@ JsirToAst::VisitBooleanLiteral(JsirBooleanLiteralOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsNumericLiteral>>
-JsirToAst::VisitNumericLiteral(JsirNumericLiteralOp op) {
+JsirToAst::VisitNumericLiteral(JsirNumericLiteralOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto value,
       Convert(
@@ -545,7 +582,10 @@ JsirToAst::VisitNumericLiteral(JsirNumericLiteralOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsBigIntLiteral>>
-JsirToAst::VisitBigIntLiteral(JsirBigIntLiteralOp op) {
+JsirToAst::VisitBigIntLiteral(JsirBigIntLiteralOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto value,
       Convert(
@@ -559,83 +599,83 @@ JsirToAst::VisitBigIntLiteral(JsirBigIntLiteralOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsStatement>>
-JsirToAst::VisitStatement(JsirStatementOpInterface op) {
+JsirToAst::VisitStatement(JsirStatementOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<JsStatement>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](JsirExpressionStatementOp op) {
-      return VisitExpressionStatement(op);
+      return VisitExpressionStatement(op, current_depth);
     })
     .Case([&](JshirBlockStatementOp op) {
-      return VisitBlockStatement(op);
+      return VisitBlockStatement(op, current_depth);
     })
     .Case([&](JsirEmptyStatementOp op) {
-      return VisitEmptyStatement(op);
+      return VisitEmptyStatement(op, current_depth);
     })
     .Case([&](JsirDebuggerStatementOp op) {
-      return VisitDebuggerStatement(op);
+      return VisitDebuggerStatement(op, current_depth);
     })
     .Case([&](JshirWithStatementOp op) {
-      return VisitWithStatement(op);
+      return VisitWithStatement(op, current_depth);
     })
     .Case([&](JsirReturnStatementOp op) {
-      return VisitReturnStatement(op);
+      return VisitReturnStatement(op, current_depth);
     })
     .Case([&](JshirLabeledStatementOp op) {
-      return VisitLabeledStatement(op);
+      return VisitLabeledStatement(op, current_depth);
     })
     .Case([&](JshirBreakStatementOp op) {
-      return VisitBreakStatement(op);
+      return VisitBreakStatement(op, current_depth);
     })
     .Case([&](JshirContinueStatementOp op) {
-      return VisitContinueStatement(op);
+      return VisitContinueStatement(op, current_depth);
     })
     .Case([&](JshirIfStatementOp op) {
-      return VisitIfStatement(op);
+      return VisitIfStatement(op, current_depth);
     })
     .Case([&](JshirSwitchStatementOp op) {
-      return VisitSwitchStatement(op);
+      return VisitSwitchStatement(op, current_depth);
     })
     .Case([&](JsirThrowStatementOp op) {
-      return VisitThrowStatement(op);
+      return VisitThrowStatement(op, current_depth);
     })
     .Case([&](JshirTryStatementOp op) {
-      return VisitTryStatement(op);
+      return VisitTryStatement(op, current_depth);
     })
     .Case([&](JshirWhileStatementOp op) {
-      return VisitWhileStatement(op);
+      return VisitWhileStatement(op, current_depth);
     })
     .Case([&](JshirDoWhileStatementOp op) {
-      return VisitDoWhileStatement(op);
+      return VisitDoWhileStatement(op, current_depth);
     })
     .Case([&](JshirForStatementOp op) {
-      return VisitForStatement(op);
+      return VisitForStatement(op, current_depth);
     })
     .Case([&](JshirForInStatementOp op) {
-      return VisitForInStatement(op);
+      return VisitForInStatement(op, current_depth);
     })
     .Case([&](JshirForOfStatementOp op) {
-      return VisitForOfStatement(op);
+      return VisitForOfStatement(op, current_depth);
     })
     .Case([&](JsirFunctionDeclarationOp op) {
-      return VisitFunctionDeclaration(op);
+      return VisitFunctionDeclaration(op, current_depth);
     })
     .Case([&](JsirVariableDeclarationOp op) {
-      return VisitVariableDeclaration(op);
+      return VisitVariableDeclaration(op, current_depth);
     })
     .Case([&](JsirClassDeclarationOp op) {
-      return VisitClassDeclaration(op);
+      return VisitClassDeclaration(op, current_depth);
     })
     .Case([&](JsirImportDeclarationOp op) {
-      return VisitImportDeclaration(op);
+      return VisitImportDeclaration(op, current_depth);
     })
     .Case([&](JsirExportNamedDeclarationOp op) {
-      return VisitExportNamedDeclaration(op);
+      return VisitExportNamedDeclaration(op, current_depth);
     })
     .Case([&](JsirExportDefaultDeclarationOp op) {
-      return VisitExportDefaultDeclaration(op);
+      return VisitExportDefaultDeclaration(op, current_depth);
     })
     .Case([&](JsirExportAllDeclarationOp op) {
-      return VisitExportAllDeclaration(op);
+      return VisitExportAllDeclaration(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -643,14 +683,17 @@ JsirToAst::VisitStatement(JsirStatementOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsBlockStatement>>
-JsirToAst::VisitBlockStatement(JshirBlockStatementOp op) {
+JsirToAst::VisitBlockStatement(JshirBlockStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto body,
       Convert(
           op.getBody(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitStatement)
+                  MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
               )
           )
       )
@@ -661,7 +704,7 @@ JsirToAst::VisitBlockStatement(JshirBlockStatementOp op) {
           op.getDirectives(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitDirective)
+                  MakeOpConverter<&JsirToAst::VisitDirective>(current_depth + 1)
               )
           )
       )
@@ -673,12 +716,15 @@ JsirToAst::VisitBlockStatement(JshirBlockStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsExpressionStatement>>
-JsirToAst::VisitExpressionStatement(JsirExpressionStatementOp op) {
+JsirToAst::VisitExpressionStatement(JsirExpressionStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto expression,
       Convert(
           op.getExpression(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<JsExpressionStatement>(
@@ -687,24 +733,33 @@ JsirToAst::VisitExpressionStatement(JsirExpressionStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsEmptyStatement>>
-JsirToAst::VisitEmptyStatement(JsirEmptyStatementOp op) {
+JsirToAst::VisitEmptyStatement(JsirEmptyStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   return Create<JsEmptyStatement>(
       op);
 }
 
 absl::StatusOr<std::unique_ptr<JsDebuggerStatement>>
-JsirToAst::VisitDebuggerStatement(JsirDebuggerStatementOp op) {
+JsirToAst::VisitDebuggerStatement(JsirDebuggerStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   return Create<JsDebuggerStatement>(
       op);
 }
 
 absl::StatusOr<std::unique_ptr<JsWithStatement>>
-JsirToAst::VisitWithStatement(JshirWithStatementOp op) {
+JsirToAst::VisitWithStatement(JshirWithStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto object,
       Convert(
           op.getObject(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -712,7 +767,7 @@ JsirToAst::VisitWithStatement(JshirWithStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
           )
       )
   );
@@ -723,13 +778,16 @@ JsirToAst::VisitWithStatement(JshirWithStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsReturnStatement>>
-JsirToAst::VisitReturnStatement(JsirReturnStatementOp op) {
+JsirToAst::VisitReturnStatement(JsirReturnStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto argument,
       Convert(
           op.getArgument(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -739,12 +797,15 @@ JsirToAst::VisitReturnStatement(JsirReturnStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsLabeledStatement>>
-JsirToAst::VisitLabeledStatement(JshirLabeledStatementOp op) {
+JsirToAst::VisitLabeledStatement(JshirLabeledStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto label,
       Convert(
           op.getLabelAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -752,7 +813,7 @@ JsirToAst::VisitLabeledStatement(JshirLabeledStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
           )
       )
   );
@@ -763,13 +824,16 @@ JsirToAst::VisitLabeledStatement(JshirLabeledStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsBreakStatement>>
-JsirToAst::VisitBreakStatement(JshirBreakStatementOp op) {
+JsirToAst::VisitBreakStatement(JshirBreakStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto label,
       Convert(
           op.getLabelAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -779,13 +843,16 @@ JsirToAst::VisitBreakStatement(JshirBreakStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsContinueStatement>>
-JsirToAst::VisitContinueStatement(JshirContinueStatementOp op) {
+JsirToAst::VisitContinueStatement(JshirContinueStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto label,
       Convert(
           op.getLabelAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -795,12 +862,15 @@ JsirToAst::VisitContinueStatement(JshirContinueStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsIfStatement>>
-JsirToAst::VisitIfStatement(JshirIfStatementOp op) {
+JsirToAst::VisitIfStatement(JshirIfStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto test,
       Convert(
           op.getTest(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -808,7 +878,7 @@ JsirToAst::VisitIfStatement(JshirIfStatementOp op) {
       Convert(
           op.getConsequent(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
           )
       )
   );
@@ -818,7 +888,7 @@ JsirToAst::VisitIfStatement(JshirIfStatementOp op) {
           op.getAlternate(),
           Nullable(
               StmtRegion(
-                  ToOpConverter(VisitStatement)
+                  MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
               )
           )
       )
@@ -831,14 +901,17 @@ JsirToAst::VisitIfStatement(JshirIfStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsSwitchCase>>
-JsirToAst::VisitSwitchCase(JshirSwitchCaseOp op) {
+JsirToAst::VisitSwitchCase(JshirSwitchCaseOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto test,
       Convert(
           op.getTest(),
           Nullable(
               ExprRegion<JsirExprRegionEndOp>(
-                  ToOpConverter(VisitExpression)
+                  MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
               )
           )
       )
@@ -849,7 +922,7 @@ JsirToAst::VisitSwitchCase(JshirSwitchCaseOp op) {
           op.getConsequent(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitStatement)
+                  MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
               )
           )
       )
@@ -861,12 +934,15 @@ JsirToAst::VisitSwitchCase(JshirSwitchCaseOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsSwitchStatement>>
-JsirToAst::VisitSwitchStatement(JshirSwitchStatementOp op) {
+JsirToAst::VisitSwitchStatement(JshirSwitchStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto discriminant,
       Convert(
           op.getDiscriminant(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -875,7 +951,7 @@ JsirToAst::VisitSwitchStatement(JshirSwitchStatementOp op) {
           op.getCases(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitSwitchCase)
+                  MakeOpConverter<&JsirToAst::VisitSwitchCase>(current_depth + 1)
               )
           )
       )
@@ -887,12 +963,15 @@ JsirToAst::VisitSwitchStatement(JshirSwitchStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsThrowStatement>>
-JsirToAst::VisitThrowStatement(JsirThrowStatementOp op) {
+JsirToAst::VisitThrowStatement(JsirThrowStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto argument,
       Convert(
           op.getArgument(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<JsThrowStatement>(
@@ -901,13 +980,16 @@ JsirToAst::VisitThrowStatement(JsirThrowStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsCatchClause>>
-JsirToAst::VisitCatchClause(JshirCatchClauseOp op) {
+JsirToAst::VisitCatchClause(JshirCatchClauseOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto param,
       Convert(
           op.getParam(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitPatternRef)
+              MakeOpConverter<&JsirToAst::VisitPatternRef>(current_depth + 1)
           )
       )
   );
@@ -916,7 +998,7 @@ JsirToAst::VisitCatchClause(JshirCatchClauseOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>(current_depth + 1)
           )
       )
   );
@@ -927,13 +1009,16 @@ JsirToAst::VisitCatchClause(JshirCatchClauseOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsTryStatement>>
-JsirToAst::VisitTryStatement(JshirTryStatementOp op) {
+JsirToAst::VisitTryStatement(JshirTryStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto block,
       Convert(
           op.getBlock(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>(current_depth + 1)
           )
       )
   );
@@ -943,7 +1028,7 @@ JsirToAst::VisitTryStatement(JshirTryStatementOp op) {
           op.getHandler(),
           Nullable(
               StmtRegion(
-                  ToOpConverter(VisitCatchClause)
+                  MakeOpConverter<&JsirToAst::VisitCatchClause>(current_depth + 1)
               )
           )
       )
@@ -954,7 +1039,7 @@ JsirToAst::VisitTryStatement(JshirTryStatementOp op) {
           op.getFinalizer(),
           Nullable(
               StmtRegion(
-                  ToOpConverter(VisitBlockStatement)
+                  MakeOpConverter<&JsirToAst::VisitBlockStatement>(current_depth + 1)
               )
           )
       )
@@ -967,13 +1052,16 @@ JsirToAst::VisitTryStatement(JshirTryStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsWhileStatement>>
-JsirToAst::VisitWhileStatement(JshirWhileStatementOp op) {
+JsirToAst::VisitWhileStatement(JshirWhileStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto test,
       Convert(
           op.getTest(),
           ExprRegion<JsirExprRegionEndOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -982,7 +1070,7 @@ JsirToAst::VisitWhileStatement(JshirWhileStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
           )
       )
   );
@@ -993,13 +1081,16 @@ JsirToAst::VisitWhileStatement(JshirWhileStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsDoWhileStatement>>
-JsirToAst::VisitDoWhileStatement(JshirDoWhileStatementOp op) {
+JsirToAst::VisitDoWhileStatement(JshirDoWhileStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto body,
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
           )
       )
   );
@@ -1008,7 +1099,7 @@ JsirToAst::VisitDoWhileStatement(JshirDoWhileStatementOp op) {
       Convert(
           op.getTest(),
           ExprRegion<JsirExprRegionEndOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -1019,17 +1110,17 @@ JsirToAst::VisitDoWhileStatement(JshirDoWhileStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsDeclaration>>
-JsirToAst::VisitDeclaration(JsirDeclarationOpInterface op) {
+JsirToAst::VisitDeclaration(JsirDeclarationOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<JsDeclaration>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](JsirFunctionDeclarationOp op) {
-      return VisitFunctionDeclaration(op);
+      return VisitFunctionDeclaration(op, current_depth);
     })
     .Case([&](JsirVariableDeclarationOp op) {
-      return VisitVariableDeclaration(op);
+      return VisitVariableDeclaration(op, current_depth);
     })
     .Case([&](JsirClassDeclarationOp op) {
-      return VisitClassDeclaration(op);
+      return VisitClassDeclaration(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -1037,12 +1128,15 @@ JsirToAst::VisitDeclaration(JsirDeclarationOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsVariableDeclarator>>
-JsirToAst::VisitVariableDeclarator(JsirVariableDeclaratorOp op) {
+JsirToAst::VisitVariableDeclarator(JsirVariableDeclaratorOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto id,
       Convert(
           op.getId(),
-          ToOpConverter(VisitLValRef)
+          MakeOpConverter<&JsirToAst::VisitLValRef>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -1050,7 +1144,7 @@ JsirToAst::VisitVariableDeclarator(JsirVariableDeclaratorOp op) {
       Convert(
           op.getInit(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -1061,14 +1155,17 @@ JsirToAst::VisitVariableDeclarator(JsirVariableDeclaratorOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsVariableDeclaration>>
-JsirToAst::VisitVariableDeclaration(JsirVariableDeclarationOp op) {
+JsirToAst::VisitVariableDeclaration(JsirVariableDeclarationOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto declarations,
       Convert(
           op.getDeclarations(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitVariableDeclarator)
+                  MakeOpConverter<&JsirToAst::VisitVariableDeclarator>(current_depth + 1)
               )
           )
       )
@@ -1087,7 +1184,10 @@ JsirToAst::VisitVariableDeclaration(JsirVariableDeclarationOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsForStatement>>
-JsirToAst::VisitForStatement(JshirForStatementOp op) {
+JsirToAst::VisitForStatement(JshirForStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   std::optional<std::variant<std::unique_ptr<JsVariableDeclaration>, std::unique_ptr<JsExpression>>> init;
   if (!op.getInitDeclaration().empty()) {
     ABSL_ASSIGN_OR_RETURN(
@@ -1095,7 +1195,7 @@ JsirToAst::VisitForStatement(JshirForStatementOp op) {
         Convert(
             op.getInitDeclaration(),
             StmtRegion(
-                ToOpConverter(VisitVariableDeclaration)
+                MakeOpConverter<&JsirToAst::VisitVariableDeclaration>(current_depth + 1)
             )
         )
     );
@@ -1107,7 +1207,7 @@ JsirToAst::VisitForStatement(JshirForStatementOp op) {
         Convert(
             op.getInitExpression(),
             ExprRegion<JsirExprRegionEndOp>(
-                ToOpConverter(VisitExpression)
+                MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
             )
         )
     );
@@ -1119,7 +1219,7 @@ JsirToAst::VisitForStatement(JshirForStatementOp op) {
           op.getTest(),
           Nullable(
               ExprRegion<JsirExprRegionEndOp>(
-                  ToOpConverter(VisitExpression)
+                  MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
               )
           )
       )
@@ -1130,7 +1230,7 @@ JsirToAst::VisitForStatement(JshirForStatementOp op) {
           op.getUpdate(),
           Nullable(
               ExprRegion<JsirExprRegionEndOp>(
-                  ToOpConverter(VisitExpression)
+                  MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
               )
           )
       )
@@ -1140,7 +1240,7 @@ JsirToAst::VisitForStatement(JshirForStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
           )
       )
   );
@@ -1153,7 +1253,10 @@ JsirToAst::VisitForStatement(JshirForStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsForInStatement>>
-JsirToAst::VisitForInStatement(JshirForInStatementOp op) {
+JsirToAst::VisitForInStatement(JshirForInStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   std::optional<std::variant<std::unique_ptr<JsVariableDeclaration>, std::unique_ptr<JsLVal>>> left;
   if (!op.getLeftDeclaration().empty()) {
     ABSL_ASSIGN_OR_RETURN(
@@ -1161,7 +1264,7 @@ JsirToAst::VisitForInStatement(JshirForInStatementOp op) {
         Convert(
             op.getLeftDeclaration(),
             StmtRegion(
-                ToOpConverter(VisitVariableDeclaration)
+                MakeOpConverter<&JsirToAst::VisitVariableDeclaration>(current_depth + 1)
             )
         )
     );
@@ -1172,7 +1275,7 @@ JsirToAst::VisitForInStatement(JshirForInStatementOp op) {
         auto left_lval_ast,
         Convert(
             op.getLeftLval(),
-            ToOpConverter(VisitLValRef)
+            MakeOpConverter<&JsirToAst::VisitLValRef>(current_depth + 1)
         )
     );
     left.emplace(std::in_place_index<1>, std::move(left_lval_ast));
@@ -1184,7 +1287,7 @@ JsirToAst::VisitForInStatement(JshirForInStatementOp op) {
       auto right,
       Convert(
           op.getRight(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -1192,7 +1295,7 @@ JsirToAst::VisitForInStatement(JshirForInStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
           )
       )
   );
@@ -1204,7 +1307,10 @@ JsirToAst::VisitForInStatement(JshirForInStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsForOfStatement>>
-JsirToAst::VisitForOfStatement(JshirForOfStatementOp op) {
+JsirToAst::VisitForOfStatement(JshirForOfStatementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   std::optional<std::variant<std::unique_ptr<JsVariableDeclaration>, std::unique_ptr<JsLVal>>> left;
   if (!op.getLeftDeclaration().empty()) {
     ABSL_ASSIGN_OR_RETURN(
@@ -1212,7 +1318,7 @@ JsirToAst::VisitForOfStatement(JshirForOfStatementOp op) {
         Convert(
             op.getLeftDeclaration(),
             StmtRegion(
-                ToOpConverter(VisitVariableDeclaration)
+                MakeOpConverter<&JsirToAst::VisitVariableDeclaration>(current_depth + 1)
             )
         )
     );
@@ -1223,7 +1329,7 @@ JsirToAst::VisitForOfStatement(JshirForOfStatementOp op) {
         auto left_lval_ast,
         Convert(
             op.getLeftLval(),
-            ToOpConverter(VisitLValRef)
+            MakeOpConverter<&JsirToAst::VisitLValRef>(current_depth + 1)
         )
     );
     left.emplace(std::in_place_index<1>, std::move(left_lval_ast));
@@ -1235,7 +1341,7 @@ JsirToAst::VisitForOfStatement(JshirForOfStatementOp op) {
       auto right,
       Convert(
           op.getRight(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -1243,7 +1349,7 @@ JsirToAst::VisitForOfStatement(JshirForOfStatementOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitStatement)
+              MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
           )
       )
   );
@@ -1263,13 +1369,16 @@ JsirToAst::VisitForOfStatement(JshirForOfStatementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsFunctionDeclaration>>
-JsirToAst::VisitFunctionDeclaration(JsirFunctionDeclarationOp op) {
+JsirToAst::VisitFunctionDeclaration(JsirFunctionDeclarationOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto id,
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -1279,7 +1388,7 @@ JsirToAst::VisitFunctionDeclaration(JsirFunctionDeclarationOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>(current_depth + 1)
               )
           )
       )
@@ -1303,7 +1412,7 @@ JsirToAst::VisitFunctionDeclaration(JsirFunctionDeclarationOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>(current_depth + 1)
           )
       )
   );
@@ -1317,31 +1426,43 @@ JsirToAst::VisitFunctionDeclaration(JsirFunctionDeclarationOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsSuper>>
-JsirToAst::VisitSuper(JsirSuperOp op) {
+JsirToAst::VisitSuper(JsirSuperOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   return Create<JsSuper>(
       op);
 }
 
 absl::StatusOr<std::unique_ptr<JsImport>>
-JsirToAst::VisitImport(JsirImportOp op) {
+JsirToAst::VisitImport(JsirImportOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   return Create<JsImport>(
       op);
 }
 
 absl::StatusOr<std::unique_ptr<JsThisExpression>>
-JsirToAst::VisitThisExpression(JsirThisExpressionOp op) {
+JsirToAst::VisitThisExpression(JsirThisExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   return Create<JsThisExpression>(
       op);
 }
 
 absl::StatusOr<std::unique_ptr<JsArrowFunctionExpression>>
-JsirToAst::VisitArrowFunctionExpression(JsirArrowFunctionExpressionOp op) {
+JsirToAst::VisitArrowFunctionExpression(JsirArrowFunctionExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto id,
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -1351,7 +1472,7 @@ JsirToAst::VisitArrowFunctionExpression(JsirArrowFunctionExpressionOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>(current_depth + 1)
               )
           )
       )
@@ -1377,7 +1498,7 @@ JsirToAst::VisitArrowFunctionExpression(JsirArrowFunctionExpressionOp op) {
         Convert(
             op.getBodyStatement(),
             StmtRegion(
-                ToOpConverter(VisitBlockStatement)
+                MakeOpConverter<&JsirToAst::VisitBlockStatement>(current_depth + 1)
             )
         )
     );
@@ -1389,7 +1510,7 @@ JsirToAst::VisitArrowFunctionExpression(JsirArrowFunctionExpressionOp op) {
         Convert(
             op.getBodyExpression(),
             ExprRegion<JsirExprRegionEndOp>(
-                ToOpConverter(VisitExpression)
+                MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
             )
         )
     );
@@ -1408,13 +1529,16 @@ JsirToAst::VisitArrowFunctionExpression(JsirArrowFunctionExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsYieldExpression>>
-JsirToAst::VisitYieldExpression(JsirYieldExpressionOp op) {
+JsirToAst::VisitYieldExpression(JsirYieldExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto argument,
       Convert(
           op.getArgument(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -1432,13 +1556,16 @@ JsirToAst::VisitYieldExpression(JsirYieldExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsAwaitExpression>>
-JsirToAst::VisitAwaitExpression(JsirAwaitExpressionOp op) {
+JsirToAst::VisitAwaitExpression(JsirAwaitExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto argument,
       Convert(
           op.getArgument(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -1448,12 +1575,15 @@ JsirToAst::VisitAwaitExpression(JsirAwaitExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsSpreadElement>>
-JsirToAst::VisitSpreadElement(JsirSpreadElementOp op) {
+JsirToAst::VisitSpreadElement(JsirSpreadElementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto argument,
       Convert(
           op.getArgument(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<JsSpreadElement>(
@@ -1462,7 +1592,10 @@ JsirToAst::VisitSpreadElement(JsirSpreadElementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsArrayExpression>>
-JsirToAst::VisitArrayExpression(JsirArrayExpressionOp op) {
+JsirToAst::VisitArrayExpression(JsirArrayExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto elements,
       Convert(
@@ -1470,8 +1603,8 @@ JsirToAst::VisitArrayExpression(JsirArrayExpressionOp op) {
           List(
               Nullable<JsirNoneOp>(
                   OpVariant(
-                      ToOpConverter(VisitExpression),
-                      ToOpConverter(VisitSpreadElement)
+                      MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+                      MakeOpConverter<&JsirToAst::VisitSpreadElement>(current_depth + 1)
                   )
               )
           )
@@ -1483,7 +1616,10 @@ JsirToAst::VisitArrayExpression(JsirArrayExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsObjectProperty>>
-JsirToAst::VisitObjectProperty(JsirObjectPropertyOp op) {
+JsirToAst::VisitObjectProperty(JsirObjectPropertyOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   std::unique_ptr<JsExpression> key;
   bool computed;
   if (mlir::Attribute literal_key = op.getLiteralKeyAttr()) {
@@ -1509,7 +1645,7 @@ JsirToAst::VisitObjectProperty(JsirObjectPropertyOp op) {
         key,
         Convert(
             op.getComputedKey(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
         )
     );
   } else {
@@ -1526,7 +1662,7 @@ JsirToAst::VisitObjectProperty(JsirObjectPropertyOp op) {
       auto value_ir,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(auto value, (DynCastAstNode<std::variant<std::unique_ptr<JsExpression>, std::unique_ptr<JsPattern>>>(std::move(value_ir))));
@@ -1539,7 +1675,10 @@ JsirToAst::VisitObjectProperty(JsirObjectPropertyOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsObjectProperty>>
-JsirToAst::VisitObjectPropertyRef(JsirObjectPropertyRefOp op) {
+JsirToAst::VisitObjectPropertyRef(JsirObjectPropertyRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   std::unique_ptr<JsExpression> key;
   bool computed;
   if (mlir::Attribute literal_key = op.getLiteralKeyAttr()) {
@@ -1565,7 +1704,7 @@ JsirToAst::VisitObjectPropertyRef(JsirObjectPropertyRefOp op) {
         key,
         Convert(
             op.getComputedKey(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
         )
     );
   } else {
@@ -1582,7 +1721,7 @@ JsirToAst::VisitObjectPropertyRef(JsirObjectPropertyRefOp op) {
       auto value_ir,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitPatternRef)
+          MakeOpConverter<&JsirToAst::VisitPatternRef>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(auto value, (DynCastAstNode<std::variant<std::unique_ptr<JsExpression>, std::unique_ptr<JsPattern>>>(std::move(value_ir))));
@@ -1595,7 +1734,10 @@ JsirToAst::VisitObjectPropertyRef(JsirObjectPropertyRefOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsObjectMethod>>
-JsirToAst::VisitObjectMethod(JsirObjectMethodOp op) {
+JsirToAst::VisitObjectMethod(JsirObjectMethodOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   std::unique_ptr<JsExpression> key;
   bool computed;
   if (mlir::Attribute literal_key = op.getLiteralKeyAttr()) {
@@ -1621,7 +1763,7 @@ JsirToAst::VisitObjectMethod(JsirObjectMethodOp op) {
         key,
         Convert(
             op.getComputedKey(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
         )
     );
   } else {
@@ -1632,7 +1774,7 @@ JsirToAst::VisitObjectMethod(JsirObjectMethodOp op) {
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -1642,7 +1784,7 @@ JsirToAst::VisitObjectMethod(JsirObjectMethodOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>(current_depth + 1)
               )
           )
       )
@@ -1666,7 +1808,7 @@ JsirToAst::VisitObjectMethod(JsirObjectMethodOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>(current_depth + 1)
           )
       )
   );
@@ -1690,7 +1832,10 @@ JsirToAst::VisitObjectMethod(JsirObjectMethodOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsObjectExpression>>
-JsirToAst::VisitObjectExpression(JsirObjectExpressionOp op) {
+JsirToAst::VisitObjectExpression(JsirObjectExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto properties_,
       Convert(
@@ -1698,9 +1843,9 @@ JsirToAst::VisitObjectExpression(JsirObjectExpressionOp op) {
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
                   OpVariant(
-                      ToOpConverter(VisitObjectProperty),
-                      ToOpConverter(VisitObjectMethod),
-                      ToOpConverter(VisitSpreadElement)
+                      MakeOpConverter<&JsirToAst::VisitObjectProperty>(current_depth + 1),
+                      MakeOpConverter<&JsirToAst::VisitObjectMethod>(current_depth + 1),
+                      MakeOpConverter<&JsirToAst::VisitSpreadElement>(current_depth + 1)
                   )
               )
           )
@@ -1712,13 +1857,16 @@ JsirToAst::VisitObjectExpression(JsirObjectExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsFunctionExpression>>
-JsirToAst::VisitFunctionExpression(JsirFunctionExpressionOp op) {
+JsirToAst::VisitFunctionExpression(JsirFunctionExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto id,
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -1728,7 +1876,7 @@ JsirToAst::VisitFunctionExpression(JsirFunctionExpressionOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>(current_depth + 1)
               )
           )
       )
@@ -1752,7 +1900,7 @@ JsirToAst::VisitFunctionExpression(JsirFunctionExpressionOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>(current_depth + 1)
           )
       )
   );
@@ -1766,7 +1914,10 @@ JsirToAst::VisitFunctionExpression(JsirFunctionExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsUnaryExpression>>
-JsirToAst::VisitUnaryExpression(JsirUnaryExpressionOp op) {
+JsirToAst::VisitUnaryExpression(JsirUnaryExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto operator_,
       Convert(
@@ -1785,7 +1936,7 @@ JsirToAst::VisitUnaryExpression(JsirUnaryExpressionOp op) {
       auto argument,
       Convert(
           op.getArgument(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<JsUnaryExpression>(
@@ -1796,7 +1947,10 @@ JsirToAst::VisitUnaryExpression(JsirUnaryExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsUpdateExpression>>
-JsirToAst::VisitUpdateExpression(JsirUpdateExpressionOp op) {
+JsirToAst::VisitUpdateExpression(JsirUpdateExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto operator_,
       Convert(
@@ -1808,7 +1962,7 @@ JsirToAst::VisitUpdateExpression(JsirUpdateExpressionOp op) {
       auto argument,
       Convert(
           op.getArgument(),
-          ToOpConverter(VisitLValRef)
+          MakeOpConverter<&JsirToAst::VisitLValRef>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -1826,7 +1980,10 @@ JsirToAst::VisitUpdateExpression(JsirUpdateExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsBinaryExpression>>
-JsirToAst::VisitBinaryExpression(JsirBinaryExpressionOp op) {
+JsirToAst::VisitBinaryExpression(JsirBinaryExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto operator_,
       Convert(
@@ -1839,8 +1996,8 @@ JsirToAst::VisitBinaryExpression(JsirBinaryExpressionOp op) {
       Convert(
           op.getLeft(),
           OpVariant(
-              ToOpConverter(VisitExpression),
-              ToOpConverter(VisitPrivateName)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+              MakeOpConverter<&JsirToAst::VisitPrivateName>(current_depth + 1)
           )
       )
   );
@@ -1848,7 +2005,7 @@ JsirToAst::VisitBinaryExpression(JsirBinaryExpressionOp op) {
       auto right,
       Convert(
           op.getRight(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<JsBinaryExpression>(
@@ -1859,7 +2016,10 @@ JsirToAst::VisitBinaryExpression(JsirBinaryExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsAssignmentExpression>>
-JsirToAst::VisitAssignmentExpression(JsirAssignmentExpressionOp op) {
+JsirToAst::VisitAssignmentExpression(JsirAssignmentExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto operator_,
       Convert(
@@ -1871,14 +2031,14 @@ JsirToAst::VisitAssignmentExpression(JsirAssignmentExpressionOp op) {
       auto left,
       Convert(
           op.getLeft(),
-          ToOpConverter(VisitLValRef)
+          MakeOpConverter<&JsirToAst::VisitLValRef>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
       auto right,
       Convert(
           op.getRight(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<JsAssignmentExpression>(
@@ -1889,7 +2049,10 @@ JsirToAst::VisitAssignmentExpression(JsirAssignmentExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsLogicalExpression>>
-JsirToAst::VisitLogicalExpression(JshirLogicalExpressionOp op) {
+JsirToAst::VisitLogicalExpression(JshirLogicalExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto operator_,
       Convert(
@@ -1901,7 +2064,7 @@ JsirToAst::VisitLogicalExpression(JshirLogicalExpressionOp op) {
       auto left,
       Convert(
           op.getLeft(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -1909,7 +2072,7 @@ JsirToAst::VisitLogicalExpression(JshirLogicalExpressionOp op) {
       Convert(
           op.getRight(),
           ExprRegion<JsirExprRegionEndOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -1921,14 +2084,17 @@ JsirToAst::VisitLogicalExpression(JshirLogicalExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsMemberExpression>>
-JsirToAst::VisitMemberExpression(JsirMemberExpressionOp op) {
+JsirToAst::VisitMemberExpression(JsirMemberExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto object,
       Convert(
           op.getObject(),
           OpVariant(
-              ToOpConverter(VisitExpression),
-              ToOpConverter(VisitSuper)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+              MakeOpConverter<&JsirToAst::VisitSuper>(current_depth + 1)
           )
       )
   );
@@ -1952,8 +2118,8 @@ JsirToAst::VisitMemberExpression(JsirMemberExpressionOp op) {
         Convert(
             op.getComputedProperty(),
             OpVariant(
-                ToOpConverter(VisitExpression),
-                ToOpConverter(VisitPrivateName)
+                MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+                MakeOpConverter<&JsirToAst::VisitPrivateName>(current_depth + 1)
             )
         )
     );
@@ -1968,14 +2134,17 @@ JsirToAst::VisitMemberExpression(JsirMemberExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsMemberExpression>>
-JsirToAst::VisitMemberExpressionRef(JsirMemberExpressionRefOp op) {
+JsirToAst::VisitMemberExpressionRef(JsirMemberExpressionRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto object,
       Convert(
           op.getObject(),
           OpVariant(
-              ToOpConverter(VisitExpression),
-              ToOpConverter(VisitSuper)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+              MakeOpConverter<&JsirToAst::VisitSuper>(current_depth + 1)
           )
       )
   );
@@ -1999,8 +2168,8 @@ JsirToAst::VisitMemberExpressionRef(JsirMemberExpressionRefOp op) {
         Convert(
             op.getComputedProperty(),
             OpVariant(
-                ToOpConverter(VisitExpression),
-                ToOpConverter(VisitPrivateName)
+                MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+                MakeOpConverter<&JsirToAst::VisitPrivateName>(current_depth + 1)
             )
         )
     );
@@ -2015,12 +2184,15 @@ JsirToAst::VisitMemberExpressionRef(JsirMemberExpressionRefOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsOptionalMemberExpression>>
-JsirToAst::VisitOptionalMemberExpression(JsirOptionalMemberExpressionOp op) {
+JsirToAst::VisitOptionalMemberExpression(JsirOptionalMemberExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto object,
       Convert(
           op.getObject(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   std::variant<std::unique_ptr<JsExpression>, std::unique_ptr<JsPrivateName>> property;
@@ -2043,8 +2215,8 @@ JsirToAst::VisitOptionalMemberExpression(JsirOptionalMemberExpressionOp op) {
         Convert(
             op.getComputedProperty(),
             OpVariant(
-                ToOpConverter(VisitExpression),
-                ToOpConverter(VisitPrivateName)
+                MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+                MakeOpConverter<&JsirToAst::VisitPrivateName>(current_depth + 1)
             )
         )
     );
@@ -2067,12 +2239,15 @@ JsirToAst::VisitOptionalMemberExpression(JsirOptionalMemberExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsConditionalExpression>>
-JsirToAst::VisitConditionalExpression(JshirConditionalExpressionOp op) {
+JsirToAst::VisitConditionalExpression(JshirConditionalExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto test,
       Convert(
           op.getTest(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -2080,7 +2255,7 @@ JsirToAst::VisitConditionalExpression(JshirConditionalExpressionOp op) {
       Convert(
           op.getAlternate(),
           ExprRegion<JsirExprRegionEndOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -2089,7 +2264,7 @@ JsirToAst::VisitConditionalExpression(JshirConditionalExpressionOp op) {
       Convert(
           op.getConsequent(),
           ExprRegion<JsirExprRegionEndOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -2101,15 +2276,18 @@ JsirToAst::VisitConditionalExpression(JshirConditionalExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsCallExpression>>
-JsirToAst::VisitCallExpression(JsirCallExpressionOp op) {
+JsirToAst::VisitCallExpression(JsirCallExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto callee,
       Convert(
           op.getCallee(),
           OpVariant(
-              ToOpConverter(VisitExpression),
-              ToOpConverter(VisitSuper),
-              ToOpConverter(VisitImport)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+              MakeOpConverter<&JsirToAst::VisitSuper>(current_depth + 1),
+              MakeOpConverter<&JsirToAst::VisitImport>(current_depth + 1)
           )
       )
   );
@@ -2119,8 +2297,8 @@ JsirToAst::VisitCallExpression(JsirCallExpressionOp op) {
           op.getArguments(),
           List(
               OpVariant(
-                  ToOpConverter(VisitExpression),
-                  ToOpConverter(VisitSpreadElement)
+                  MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+                  MakeOpConverter<&JsirToAst::VisitSpreadElement>(current_depth + 1)
               )
           )
       )
@@ -2132,12 +2310,15 @@ JsirToAst::VisitCallExpression(JsirCallExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsOptionalCallExpression>>
-JsirToAst::VisitOptionalCallExpression(JsirOptionalCallExpressionOp op) {
+JsirToAst::VisitOptionalCallExpression(JsirOptionalCallExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto callee,
       Convert(
           op.getCallee(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -2146,8 +2327,8 @@ JsirToAst::VisitOptionalCallExpression(JsirOptionalCallExpressionOp op) {
           op.getArguments(),
           List(
               OpVariant(
-                  ToOpConverter(VisitExpression),
-                  ToOpConverter(VisitSpreadElement)
+                  MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+                  MakeOpConverter<&JsirToAst::VisitSpreadElement>(current_depth + 1)
               )
           )
       )
@@ -2167,15 +2348,18 @@ JsirToAst::VisitOptionalCallExpression(JsirOptionalCallExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsNewExpression>>
-JsirToAst::VisitNewExpression(JsirNewExpressionOp op) {
+JsirToAst::VisitNewExpression(JsirNewExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto callee,
       Convert(
           op.getCallee(),
           OpVariant(
-              ToOpConverter(VisitExpression),
-              ToOpConverter(VisitSuper),
-              ToOpConverter(VisitImport)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+              MakeOpConverter<&JsirToAst::VisitSuper>(current_depth + 1),
+              MakeOpConverter<&JsirToAst::VisitImport>(current_depth + 1)
           )
       )
   );
@@ -2185,8 +2369,8 @@ JsirToAst::VisitNewExpression(JsirNewExpressionOp op) {
           op.getArguments(),
           List(
               OpVariant(
-                  ToOpConverter(VisitExpression),
-                  ToOpConverter(VisitSpreadElement)
+                  MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1),
+                  MakeOpConverter<&JsirToAst::VisitSpreadElement>(current_depth + 1)
               )
           )
       )
@@ -2198,13 +2382,16 @@ JsirToAst::VisitNewExpression(JsirNewExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsSequenceExpression>>
-JsirToAst::VisitSequenceExpression(JsirSequenceExpressionOp op) {
+JsirToAst::VisitSequenceExpression(JsirSequenceExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto expressions,
       Convert(
           op.getExpressions(),
           List(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -2214,12 +2401,15 @@ JsirToAst::VisitSequenceExpression(JsirSequenceExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsParenthesizedExpression>>
-JsirToAst::VisitParenthesizedExpression(JsirParenthesizedExpressionOp op) {
+JsirToAst::VisitParenthesizedExpression(JsirParenthesizedExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto expression,
       Convert(
           op.getExpression(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<JsParenthesizedExpression>(
@@ -2228,14 +2418,17 @@ JsirToAst::VisitParenthesizedExpression(JsirParenthesizedExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsParenthesizedExpression>>
-JsirToAst::VisitParenthesizedExpressionRef(JsirParenthesizedExpressionRefOp op) {
+JsirToAst::VisitParenthesizedExpressionRef(JsirParenthesizedExpressionRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto expression_ir,
       Convert(
           op.getExpression(),
           OpVariant(
-              ToOpConverter(VisitLValRef),
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitLValRef>(current_depth + 1),
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -2246,7 +2439,10 @@ JsirToAst::VisitParenthesizedExpressionRef(JsirParenthesizedExpressionRefOp op) 
 }
 
 absl::StatusOr<std::unique_ptr<JsTemplateElementValue>>
-JsirToAst::VisitTemplateElementValue(JsirTemplateElementValueOp op) {
+JsirToAst::VisitTemplateElementValue(JsirTemplateElementValueOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto cooked,
       Convert(
@@ -2270,7 +2466,10 @@ JsirToAst::VisitTemplateElementValue(JsirTemplateElementValueOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsTemplateElement>>
-JsirToAst::VisitTemplateElement(JsirTemplateElementOp op) {
+JsirToAst::VisitTemplateElement(JsirTemplateElementOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto tail,
       Convert(
@@ -2282,7 +2481,7 @@ JsirToAst::VisitTemplateElement(JsirTemplateElementOp op) {
       auto value,
       Convert(
           op.getValue(),
-          ToOpConverter(VisitTemplateElementValue)
+          MakeOpConverter<&JsirToAst::VisitTemplateElementValue>(current_depth + 1)
       )
   );
   return Create<JsTemplateElement>(
@@ -2292,13 +2491,16 @@ JsirToAst::VisitTemplateElement(JsirTemplateElementOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsTemplateLiteral>>
-JsirToAst::VisitTemplateLiteral(JsirTemplateLiteralOp op) {
+JsirToAst::VisitTemplateLiteral(JsirTemplateLiteralOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto quasis,
       Convert(
           op.getQuasis(),
           List(
-              ToOpConverter(VisitTemplateElement)
+              MakeOpConverter<&JsirToAst::VisitTemplateElement>(current_depth + 1)
           )
       )
   );
@@ -2307,7 +2509,7 @@ JsirToAst::VisitTemplateLiteral(JsirTemplateLiteralOp op) {
       Convert(
           op.getExpressions(),
           List(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -2318,19 +2520,22 @@ JsirToAst::VisitTemplateLiteral(JsirTemplateLiteralOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsTaggedTemplateExpression>>
-JsirToAst::VisitTaggedTemplateExpression(JsirTaggedTemplateExpressionOp op) {
+JsirToAst::VisitTaggedTemplateExpression(JsirTaggedTemplateExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto tag,
       Convert(
           op.getTag(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
       auto quasi,
       Convert(
           op.getQuasi(),
-          ToOpConverter(VisitTemplateLiteral)
+          MakeOpConverter<&JsirToAst::VisitTemplateLiteral>(current_depth + 1)
       )
   );
   return Create<JsTaggedTemplateExpression>(
@@ -2340,12 +2545,15 @@ JsirToAst::VisitTaggedTemplateExpression(JsirTaggedTemplateExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsRestElement>>
-JsirToAst::VisitRestElementRef(JsirRestElementRefOp op) {
+JsirToAst::VisitRestElementRef(JsirRestElementRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto argument,
       Convert(
           op.getArgument(),
-          ToOpConverter(VisitLValRef)
+          MakeOpConverter<&JsirToAst::VisitLValRef>(current_depth + 1)
       )
   );
   return Create<JsRestElement>(
@@ -2354,7 +2562,10 @@ JsirToAst::VisitRestElementRef(JsirRestElementRefOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsObjectPattern>>
-JsirToAst::VisitObjectPatternRef(JsirObjectPatternRefOp op) {
+JsirToAst::VisitObjectPatternRef(JsirObjectPatternRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto properties_,
       Convert(
@@ -2362,8 +2573,8 @@ JsirToAst::VisitObjectPatternRef(JsirObjectPatternRefOp op) {
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
                   OpVariant(
-                      ToOpConverter(VisitObjectPropertyRef),
-                      ToOpConverter(VisitRestElementRef)
+                      MakeOpConverter<&JsirToAst::VisitObjectPropertyRef>(current_depth + 1),
+                      MakeOpConverter<&JsirToAst::VisitRestElementRef>(current_depth + 1)
                   )
               )
           )
@@ -2375,14 +2586,17 @@ JsirToAst::VisitObjectPatternRef(JsirObjectPatternRefOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsArrayPattern>>
-JsirToAst::VisitArrayPatternRef(JsirArrayPatternRefOp op) {
+JsirToAst::VisitArrayPatternRef(JsirArrayPatternRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto elements,
       Convert(
           op.getElements(),
           List(
               Nullable<JsirNoneOp>(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>(current_depth + 1)
               )
           )
       )
@@ -2393,19 +2607,22 @@ JsirToAst::VisitArrayPatternRef(JsirArrayPatternRefOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsAssignmentPattern>>
-JsirToAst::VisitAssignmentPatternRef(JsirAssignmentPatternRefOp op) {
+JsirToAst::VisitAssignmentPatternRef(JsirAssignmentPatternRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto left,
       Convert(
           op.getLeft(),
-          ToOpConverter(VisitPatternRef)
+          MakeOpConverter<&JsirToAst::VisitPatternRef>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
       auto right,
       Convert(
           op.getRight(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<JsAssignmentPattern>(
@@ -2415,13 +2632,16 @@ JsirToAst::VisitAssignmentPatternRef(JsirAssignmentPatternRefOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsClassMethod>>
-JsirToAst::VisitClassMethod(JsirClassMethodOp op) {
+JsirToAst::VisitClassMethod(JsirClassMethodOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto id,
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -2431,7 +2651,7 @@ JsirToAst::VisitClassMethod(JsirClassMethodOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>(current_depth + 1)
               )
           )
       )
@@ -2455,7 +2675,7 @@ JsirToAst::VisitClassMethod(JsirClassMethodOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>(current_depth + 1)
           )
       )
   );
@@ -2484,7 +2704,7 @@ JsirToAst::VisitClassMethod(JsirClassMethodOp op) {
         key,
         Convert(
             op.getComputedKey(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
         )
     );
   } else {
@@ -2518,13 +2738,16 @@ JsirToAst::VisitClassMethod(JsirClassMethodOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsClassPrivateMethod>>
-JsirToAst::VisitClassPrivateMethod(JsirClassPrivateMethodOp op) {
+JsirToAst::VisitClassPrivateMethod(JsirClassPrivateMethodOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto id,
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -2534,7 +2757,7 @@ JsirToAst::VisitClassPrivateMethod(JsirClassPrivateMethodOp op) {
           op.getParams(),
           ExprsRegion<JsirExprsRegionEndOp>(
               List(
-                  ToOpConverter(VisitPatternRef)
+                  MakeOpConverter<&JsirToAst::VisitPatternRef>(current_depth + 1)
               )
           )
       )
@@ -2558,7 +2781,7 @@ JsirToAst::VisitClassPrivateMethod(JsirClassPrivateMethodOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitBlockStatement)
+              MakeOpConverter<&JsirToAst::VisitBlockStatement>(current_depth + 1)
           )
       )
   );
@@ -2566,7 +2789,7 @@ JsirToAst::VisitClassPrivateMethod(JsirClassPrivateMethodOp op) {
       auto key,
       Convert(
           op.getKeyAttr(),
-          ToAttrConverter(VisitPrivateNameAttr)
+          MakeAttrConverter<&JsirToAst::VisitPrivateNameAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -2606,7 +2829,10 @@ JsirToAst::VisitClassPrivateMethod(JsirClassPrivateMethodOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsClassProperty>>
-JsirToAst::VisitClassProperty(JsirClassPropertyOp op) {
+JsirToAst::VisitClassProperty(JsirClassPropertyOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   std::unique_ptr<JsExpression> key;
   bool computed;
   if (mlir::Attribute literal_key = op.getLiteralKeyAttr()) {
@@ -2632,7 +2858,7 @@ JsirToAst::VisitClassProperty(JsirClassPropertyOp op) {
         key,
         Convert(
             op.getComputedKey(),
-            ToOpConverter(VisitExpression)
+            MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
         )
     );
   } else {
@@ -2644,7 +2870,7 @@ JsirToAst::VisitClassProperty(JsirClassPropertyOp op) {
           op.getValue(),
           Nullable(
               ExprRegion<JsirExprRegionEndOp>(
-                  ToOpConverter(VisitExpression)
+                  MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
               )
           )
       )
@@ -2665,12 +2891,15 @@ JsirToAst::VisitClassProperty(JsirClassPropertyOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsClassPrivateProperty>>
-JsirToAst::VisitClassPrivateProperty(JsirClassPrivatePropertyOp op) {
+JsirToAst::VisitClassPrivateProperty(JsirClassPrivatePropertyOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto key,
       Convert(
           op.getKeyAttr(),
-          ToAttrConverter(VisitPrivateNameAttr)
+          MakeAttrConverter<&JsirToAst::VisitPrivateNameAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -2679,7 +2908,7 @@ JsirToAst::VisitClassPrivateProperty(JsirClassPrivatePropertyOp op) {
           op.getValue(),
           Nullable(
               ExprRegion<JsirExprRegionEndOp>(
-                  ToOpConverter(VisitExpression)
+                  MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
               )
           )
       )
@@ -2699,14 +2928,17 @@ JsirToAst::VisitClassPrivateProperty(JsirClassPrivatePropertyOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsStaticBlock>>
-JsirToAst::VisitStaticBlock(JsirStaticBlockOp op) {
+JsirToAst::VisitStaticBlock(JsirStaticBlockOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto body,
       Convert(
           op.getBody(),
           StmtsRegion(
               List(
-                  ToOpConverter(VisitStatement)
+                  MakeOpConverter<&JsirToAst::VisitStatement>(current_depth + 1)
               )
           )
       )
@@ -2717,7 +2949,10 @@ JsirToAst::VisitStaticBlock(JsirStaticBlockOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsClassBody>>
-JsirToAst::VisitClassBody(JsirClassBodyOp op) {
+JsirToAst::VisitClassBody(JsirClassBodyOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto body,
       Convert(
@@ -2725,11 +2960,11 @@ JsirToAst::VisitClassBody(JsirClassBodyOp op) {
           StmtsRegion(
               List(
                   OpVariant(
-                      ToOpConverter(VisitClassMethod),
-                      ToOpConverter(VisitClassPrivateMethod),
-                      ToOpConverter(VisitClassProperty),
-                      ToOpConverter(VisitClassPrivateProperty),
-                      ToOpConverter(VisitStaticBlock)
+                      MakeOpConverter<&JsirToAst::VisitClassMethod>(current_depth + 1),
+                      MakeOpConverter<&JsirToAst::VisitClassPrivateMethod>(current_depth + 1),
+                      MakeOpConverter<&JsirToAst::VisitClassProperty>(current_depth + 1),
+                      MakeOpConverter<&JsirToAst::VisitClassPrivateProperty>(current_depth + 1),
+                      MakeOpConverter<&JsirToAst::VisitStaticBlock>(current_depth + 1)
                   )
               )
           )
@@ -2741,13 +2976,16 @@ JsirToAst::VisitClassBody(JsirClassBodyOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsClassDeclaration>>
-JsirToAst::VisitClassDeclaration(JsirClassDeclarationOp op) {
+JsirToAst::VisitClassDeclaration(JsirClassDeclarationOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto super_class,
       Convert(
           op.getSuperClass(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -2756,7 +2994,7 @@ JsirToAst::VisitClassDeclaration(JsirClassDeclarationOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitClassBody)
+              MakeOpConverter<&JsirToAst::VisitClassBody>(current_depth + 1)
           )
       )
   );
@@ -2765,7 +3003,7 @@ JsirToAst::VisitClassDeclaration(JsirClassDeclarationOp op) {
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -2777,13 +3015,16 @@ JsirToAst::VisitClassDeclaration(JsirClassDeclarationOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsClassExpression>>
-JsirToAst::VisitClassExpression(JsirClassExpressionOp op) {
+JsirToAst::VisitClassExpression(JsirClassExpressionOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto super_class,
       Convert(
           op.getSuperClass(),
           Nullable<JsirNoneOp>(
-              ToOpConverter(VisitExpression)
+              MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
           )
       )
   );
@@ -2792,7 +3033,7 @@ JsirToAst::VisitClassExpression(JsirClassExpressionOp op) {
       Convert(
           op.getBody(),
           StmtRegion(
-              ToOpConverter(VisitClassBody)
+              MakeOpConverter<&JsirToAst::VisitClassBody>(current_depth + 1)
           )
       )
   );
@@ -2801,7 +3042,7 @@ JsirToAst::VisitClassExpression(JsirClassExpressionOp op) {
       Convert(
           op.getIdAttr(),
           Nullable(
-              ToAttrConverter(VisitIdentifierAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
           )
       )
   );
@@ -2813,19 +3054,22 @@ JsirToAst::VisitClassExpression(JsirClassExpressionOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsMetaProperty>>
-JsirToAst::VisitMetaProperty(JsirMetaPropertyOp op) {
+JsirToAst::VisitMetaProperty(JsirMetaPropertyOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto meta,
       Convert(
           op.getMetaAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
       auto property,
       Convert(
           op.getPropertyAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
       )
   );
   return Create<JsMetaProperty>(
@@ -2835,20 +3079,20 @@ JsirToAst::VisitMetaProperty(JsirMetaPropertyOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsModuleDeclaration>>
-JsirToAst::VisitModuleDeclaration(JsirModuleDeclarationOpInterface op) {
+JsirToAst::VisitModuleDeclaration(JsirModuleDeclarationOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<JsModuleDeclaration>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](JsirImportDeclarationOp op) {
-      return VisitImportDeclaration(op);
+      return VisitImportDeclaration(op, current_depth);
     })
     .Case([&](JsirExportNamedDeclarationOp op) {
-      return VisitExportNamedDeclaration(op);
+      return VisitExportNamedDeclaration(op, current_depth);
     })
     .Case([&](JsirExportDefaultDeclarationOp op) {
-      return VisitExportDefaultDeclaration(op);
+      return VisitExportDefaultDeclaration(op, current_depth);
     })
     .Case([&](JsirExportAllDeclarationOp op) {
-      return VisitExportAllDeclaration(op);
+      return VisitExportAllDeclaration(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -2856,16 +3100,19 @@ JsirToAst::VisitModuleDeclaration(JsirModuleDeclarationOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsImportDeclaration>>
-JsirToAst::VisitImportDeclaration(JsirImportDeclarationOp op) {
+JsirToAst::VisitImportDeclaration(JsirImportDeclarationOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto specifiers,
       Convert(
           op.getSpecifiersAttr(),
           List(
               AttrVariant(
-                  ToAttrConverter(VisitImportSpecifierAttr),
-                  ToAttrConverter(VisitImportDefaultSpecifierAttr),
-                  ToAttrConverter(VisitImportNamespaceSpecifierAttr)
+                  MakeAttrConverter<&JsirToAst::VisitImportSpecifierAttr>(),
+                  MakeAttrConverter<&JsirToAst::VisitImportDefaultSpecifierAttr>(),
+                  MakeAttrConverter<&JsirToAst::VisitImportNamespaceSpecifierAttr>()
               )
           )
       )
@@ -2874,7 +3121,7 @@ JsirToAst::VisitImportDeclaration(JsirImportDeclarationOp op) {
       auto source,
       Convert(
           op.getSourceAttr(),
-          ToAttrConverter(VisitStringLiteralAttr)
+          MakeAttrConverter<&JsirToAst::VisitStringLiteralAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -2882,7 +3129,7 @@ JsirToAst::VisitImportDeclaration(JsirImportDeclarationOp op) {
       Convert(
           op.getAssertionsAttr(),
           Nullable(
-              ToAttrConverter(VisitImportAttributeAttr)
+              MakeAttrConverter<&JsirToAst::VisitImportAttributeAttr>()
           )
       )
   );
@@ -2894,14 +3141,17 @@ JsirToAst::VisitImportDeclaration(JsirImportDeclarationOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsExportSpecifier>>
-JsirToAst::VisitExportSpecifier(JsirExportSpecifierOp op) {
+JsirToAst::VisitExportSpecifier(JsirExportSpecifierOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto exported,
       Convert(
           op.getExportedAttr(),
           AttrVariant(
-              ToAttrConverter(VisitIdentifierAttr),
-              ToAttrConverter(VisitStringLiteralAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>(),
+              MakeAttrConverter<&JsirToAst::VisitStringLiteralAttr>()
           )
       )
   );
@@ -2911,8 +3161,8 @@ JsirToAst::VisitExportSpecifier(JsirExportSpecifierOp op) {
           op.getLocal(),
           Nullable<JsirNoneOp>(
               OpVariant(
-                  ToOpConverter(VisitIdentifierRef),
-                  ToOpConverter(VisitStringLiteral)
+                  MakeOpConverter<&JsirToAst::VisitIdentifierRef>(current_depth + 1),
+                  MakeOpConverter<&JsirToAst::VisitStringLiteral>(current_depth + 1)
               )
           )
       )
@@ -2924,14 +3174,17 @@ JsirToAst::VisitExportSpecifier(JsirExportSpecifierOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsExportNamespaceSpecifier>>
-JsirToAst::VisitExportNamespaceSpecifier(JsirExportNamespaceSpecifierOp op) {
+JsirToAst::VisitExportNamespaceSpecifier(JsirExportNamespaceSpecifierOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto exported,
       Convert(
           op.getExportedAttr(),
           AttrVariant(
-              ToAttrConverter(VisitIdentifierAttr),
-              ToAttrConverter(VisitStringLiteralAttr)
+              MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>(),
+              MakeAttrConverter<&JsirToAst::VisitStringLiteralAttr>()
           )
       )
   );
@@ -2941,12 +3194,15 @@ JsirToAst::VisitExportNamespaceSpecifier(JsirExportNamespaceSpecifierOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsExportDefaultSpecifier>>
-JsirToAst::VisitExportDefaultSpecifier(JsirExportDefaultSpecifierOp op) {
+JsirToAst::VisitExportDefaultSpecifier(JsirExportDefaultSpecifierOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto exported,
       Convert(
           op.getExportedAttr(),
-          ToAttrConverter(VisitIdentifierAttr)
+          MakeAttrConverter<&JsirToAst::VisitIdentifierAttr>()
       )
   );
   return Create<JsExportDefaultSpecifier>(
@@ -2955,14 +3211,17 @@ JsirToAst::VisitExportDefaultSpecifier(JsirExportDefaultSpecifierOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsExportNamedDeclaration>>
-JsirToAst::VisitExportNamedDeclaration(JsirExportNamedDeclarationOp op) {
+JsirToAst::VisitExportNamedDeclaration(JsirExportNamedDeclarationOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto declaration,
       Convert(
           op.getDeclaration(),
           Nullable(
               StmtRegion(
-                  ToOpConverter(VisitDeclaration)
+                  MakeOpConverter<&JsirToAst::VisitDeclaration>(current_depth + 1)
               )
           )
       )
@@ -2974,9 +3233,9 @@ JsirToAst::VisitExportNamedDeclaration(JsirExportNamedDeclarationOp op) {
           StmtsRegion(
               List(
                   OpVariant(
-                      ToOpConverter(VisitExportSpecifier),
-                      ToOpConverter(VisitExportNamespaceSpecifier),
-                      ToOpConverter(VisitExportDefaultSpecifier)
+                      MakeOpConverter<&JsirToAst::VisitExportSpecifier>(current_depth + 1),
+                      MakeOpConverter<&JsirToAst::VisitExportNamespaceSpecifier>(current_depth + 1),
+                      MakeOpConverter<&JsirToAst::VisitExportDefaultSpecifier>(current_depth + 1)
                   )
               )
           )
@@ -2987,7 +3246,7 @@ JsirToAst::VisitExportNamedDeclaration(JsirExportNamedDeclarationOp op) {
       Convert(
           op.getSourceAttr(),
           Nullable(
-              ToAttrConverter(VisitStringLiteralAttr)
+              MakeAttrConverter<&JsirToAst::VisitStringLiteralAttr>()
           )
       )
   );
@@ -2997,7 +3256,7 @@ JsirToAst::VisitExportNamedDeclaration(JsirExportNamedDeclarationOp op) {
           op.getAssertionsAttr(),
           Nullable(
               List(
-                  ToAttrConverter(VisitImportAttributeAttr)
+                  MakeAttrConverter<&JsirToAst::VisitImportAttributeAttr>()
               )
           )
       )
@@ -3011,7 +3270,10 @@ JsirToAst::VisitExportNamedDeclaration(JsirExportNamedDeclarationOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsExportDefaultDeclaration>>
-JsirToAst::VisitExportDefaultDeclaration(JsirExportDefaultDeclarationOp op) {
+JsirToAst::VisitExportDefaultDeclaration(JsirExportDefaultDeclarationOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   std::optional<std::variant<std::unique_ptr<JsFunctionDeclaration>, std::unique_ptr<JsClassDeclaration>, std::unique_ptr<JsExpression>>> declaration;
   if (!op.getDeclarationStatement().empty()) {
     ABSL_ASSIGN_OR_RETURN(
@@ -3020,8 +3282,8 @@ JsirToAst::VisitExportDefaultDeclaration(JsirExportDefaultDeclarationOp op) {
             op.getDeclarationStatement(),
             StmtRegion(
                 OpVariant(
-                    ToOpConverter(VisitFunctionDeclaration),
-                    ToOpConverter(VisitClassDeclaration)
+                    MakeOpConverter<&JsirToAst::VisitFunctionDeclaration>(current_depth + 1),
+                    MakeOpConverter<&JsirToAst::VisitClassDeclaration>(current_depth + 1)
                 )
             )
         )
@@ -3034,7 +3296,7 @@ JsirToAst::VisitExportDefaultDeclaration(JsirExportDefaultDeclarationOp op) {
         Convert(
             op.getDeclarationExpression(),
             ExprRegion<JsirExprRegionEndOp>(
-                ToOpConverter(VisitExpression)
+                MakeOpConverter<&JsirToAst::VisitExpression>(current_depth + 1)
             )
         )
     );
@@ -3049,12 +3311,15 @@ JsirToAst::VisitExportDefaultDeclaration(JsirExportDefaultDeclarationOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<JsExportAllDeclaration>>
-JsirToAst::VisitExportAllDeclaration(JsirExportAllDeclarationOp op) {
+JsirToAst::VisitExportAllDeclaration(JsirExportAllDeclarationOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto source,
       Convert(
           op.getSourceAttr(),
-          ToAttrConverter(VisitStringLiteralAttr)
+          MakeAttrConverter<&JsirToAst::VisitStringLiteralAttr>()
       )
   );
   ABSL_ASSIGN_OR_RETURN(
@@ -3063,7 +3328,7 @@ JsirToAst::VisitExportAllDeclaration(JsirExportAllDeclarationOp op) {
           op.getAssertionsAttr(),
           Nullable(
               List(
-                  ToAttrConverter(VisitImportAttributeAttr)
+                  MakeAttrConverter<&JsirToAst::VisitImportAttributeAttr>()
               )
           )
       )

@@ -22,6 +22,7 @@
 
 #include "maldoca/astgen/test/enum/conversion/eir_to_ast.h"
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -56,7 +57,10 @@
 namespace maldoca {
 
 absl::StatusOr<std::unique_ptr<ENode>>
-EirToAst::VisitNode(EirNodeOp op) {
+EirToAst::VisitNode(EirNodeOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto unary_operator,
       Convert(

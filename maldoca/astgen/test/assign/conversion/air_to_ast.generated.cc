@@ -22,6 +22,7 @@
 
 #include "maldoca/astgen/test/assign/conversion/air_to_ast.h"
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -56,14 +57,14 @@
 namespace maldoca {
 
 absl::StatusOr<std::unique_ptr<AExpression>>
-AirToAst::VisitExpression(AirExpressionOpInterface op) {
+AirToAst::VisitExpression(AirExpressionOpInterface op, size_t current_depth) const {
   using Ret = absl::StatusOr<std::unique_ptr<AExpression>>;
   return llvm::TypeSwitch<mlir::Operation*, Ret>(op)
     .Case([&](AirIdentifierOp op) {
-      return VisitIdentifier(op);
+      return VisitIdentifier(op, current_depth);
     })
     .Case([&](AirAssignmentOp op) {
-      return VisitAssignment(op);
+      return VisitAssignment(op, current_depth);
     })
     .Default([&](mlir::Operation* op) {
       return absl::InvalidArgumentError("Unrecognized op");
@@ -71,7 +72,10 @@ AirToAst::VisitExpression(AirExpressionOpInterface op) {
 }
 
 absl::StatusOr<std::unique_ptr<AIdentifier>>
-AirToAst::VisitIdentifier(AirIdentifierOp op) {
+AirToAst::VisitIdentifier(AirIdentifierOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto name,
       Convert(
@@ -95,7 +99,10 @@ AirToAst::VisitIdentifier(AirIdentifierOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<AIdentifier>>
-AirToAst::VisitIdentifierRef(AirIdentifierRefOp op) {
+AirToAst::VisitIdentifierRef(AirIdentifierRefOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto name,
       Convert(
@@ -119,19 +126,22 @@ AirToAst::VisitIdentifierRef(AirIdentifierRefOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<AAssignment>>
-AirToAst::VisitAssignment(AirAssignmentOp op) {
+AirToAst::VisitAssignment(AirAssignmentOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto lhs,
       Convert(
           op.getLhs(),
-          ToOpConverter(VisitIdentifierRef)
+          MakeOpConverter<&AirToAst::VisitIdentifierRef>(current_depth + 1)
       )
   );
   ABSL_ASSIGN_OR_RETURN(
       auto rhs,
       Convert(
           op.getRhs(),
-          ToOpConverter(VisitExpression)
+          MakeOpConverter<&AirToAst::VisitExpression>(current_depth + 1)
       )
   );
   return Create<AAssignment>(

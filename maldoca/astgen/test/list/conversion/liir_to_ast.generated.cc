@@ -22,6 +22,7 @@
 
 #include "maldoca/astgen/test/list/conversion/liir_to_ast.h"
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -56,19 +57,28 @@
 namespace maldoca {
 
 absl::StatusOr<std::unique_ptr<LiClass1>>
-LiirToAst::VisitClass1(LiirClass1Op op) {
+LiirToAst::VisitClass1(LiirClass1Op op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   return Create<LiClass1>(
       op);
 }
 
 absl::StatusOr<std::unique_ptr<LiClass2>>
-LiirToAst::VisitClass2(LiirClass2Op op) {
+LiirToAst::VisitClass2(LiirClass2Op op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   return Create<LiClass2>(
       op);
 }
 
 absl::StatusOr<std::unique_ptr<LiSimpleList>>
-LiirToAst::VisitSimpleList(LiirSimpleListOp op) {
+LiirToAst::VisitSimpleList(LiirSimpleListOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto strings,
       Convert(
@@ -83,7 +93,7 @@ LiirToAst::VisitSimpleList(LiirSimpleListOp op) {
       Convert(
           op.getOperations(),
           List(
-              ToOpConverter(VisitClass1)
+              MakeOpConverter<&LiirToAst::VisitClass1>(current_depth + 1)
           )
       )
   );
@@ -94,7 +104,10 @@ LiirToAst::VisitSimpleList(LiirSimpleListOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<LiOptionalList>>
-LiirToAst::VisitOptionalList(LiirOptionalListOp op) {
+LiirToAst::VisitOptionalList(LiirOptionalListOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto strings,
       Convert(
@@ -112,7 +125,10 @@ LiirToAst::VisitOptionalList(LiirOptionalListOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<LiListOfOptional>>
-LiirToAst::VisitListOfOptional(LiirListOfOptionalOp op) {
+LiirToAst::VisitListOfOptional(LiirListOfOptionalOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto strings,
       Convert(
@@ -130,7 +146,7 @@ LiirToAst::VisitListOfOptional(LiirListOfOptionalOp op) {
           op.getOperations(),
           List(
               Nullable<LiirNoneOp>(
-                  ToOpConverter(VisitClass1)
+                  MakeOpConverter<&LiirToAst::VisitClass1>(current_depth + 1)
               )
           )
       )
@@ -142,7 +158,10 @@ LiirToAst::VisitListOfOptional(LiirListOfOptionalOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<LiListOfVariant>>
-LiirToAst::VisitListOfVariant(LiirListOfVariantOp op) {
+LiirToAst::VisitListOfVariant(LiirListOfVariantOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto variants,
       Convert(
@@ -161,8 +180,8 @@ LiirToAst::VisitListOfVariant(LiirListOfVariantOp op) {
           op.getOperations(),
           List(
               OpVariant(
-                  ToOpConverter(VisitClass1),
-                  ToOpConverter(VisitClass2)
+                  MakeOpConverter<&LiirToAst::VisitClass1>(current_depth + 1),
+                  MakeOpConverter<&LiirToAst::VisitClass2>(current_depth + 1)
               )
           )
       )
@@ -174,7 +193,10 @@ LiirToAst::VisitListOfVariant(LiirListOfVariantOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<LiOptionalListOfOptional>>
-LiirToAst::VisitOptionalListOfOptional(LiirOptionalListOfOptionalOp op) {
+LiirToAst::VisitOptionalListOfOptional(LiirOptionalListOfOptionalOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto variants,
       Convert(
@@ -194,7 +216,10 @@ LiirToAst::VisitOptionalListOfOptional(LiirOptionalListOfOptionalOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<LiOptionalListOfVariant>>
-LiirToAst::VisitOptionalListOfVariant(LiirOptionalListOfVariantOp op) {
+LiirToAst::VisitOptionalListOfVariant(LiirOptionalListOfVariantOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto variants,
       Convert(
@@ -215,7 +240,10 @@ LiirToAst::VisitOptionalListOfVariant(LiirOptionalListOfVariantOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<LiListOfOptionalVariant>>
-LiirToAst::VisitListOfOptionalVariant(LiirListOfOptionalVariantOp op) {
+LiirToAst::VisitListOfOptionalVariant(LiirListOfOptionalVariantOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto variants,
       Convert(
@@ -237,8 +265,8 @@ LiirToAst::VisitListOfOptionalVariant(LiirListOfOptionalVariantOp op) {
           List(
               Nullable<LiirNoneOp>(
                   OpVariant(
-                      ToOpConverter(VisitClass1),
-                      ToOpConverter(VisitClass2)
+                      MakeOpConverter<&LiirToAst::VisitClass1>(current_depth + 1),
+                      MakeOpConverter<&LiirToAst::VisitClass2>(current_depth + 1)
                   )
               )
           )
@@ -251,7 +279,10 @@ LiirToAst::VisitListOfOptionalVariant(LiirListOfOptionalVariantOp op) {
 }
 
 absl::StatusOr<std::unique_ptr<LiOptionalListOfOptionalVariant>>
-LiirToAst::VisitOptionalListOfOptionalVariant(LiirOptionalListOfOptionalVariantOp op) {
+LiirToAst::VisitOptionalListOfOptionalVariant(LiirOptionalListOfOptionalVariantOp op, size_t current_depth) const {
+  if (ExceedsRecursionDepth(current_depth)) {
+    return MakeRecursionDepthError(current_depth);
+  }
   ABSL_ASSIGN_OR_RETURN(
       auto variants,
       Convert(
