@@ -5,9 +5,11 @@ load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
 def _llvm_deps_impl(_):
     """Implementation of the llvm_deps module extension."""
-    LLVM_COMMIT = "030e74c2808a9af58c6b4ef461fd0c2c7039d647"
 
-    # LLVM is pinned to the same commit used in the Google monorepo.
+    # LLVM is pinned to the same commit used in the Google monorepo. The export
+    # from the Google monorepo sets it.
+    LLVM_COMMIT = "51ff0e04f4bbeb489f09dcb50d183c374f0c6cfe"
+
     # The build files from the LLVM monorepo are overlaid via llvm_configure
     # (called via use_repo_rule in MODULE.bazel) to produce @llvm-project.
     new_git_repository(
