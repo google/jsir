@@ -14,6 +14,7 @@
 
 #include "maldoca/js/ir/ir.h"
 
+#include <cstddef>
 #include <memory>
 
 // IWYU pragma: begin_keep
@@ -63,6 +64,13 @@ void maldoca::JsirDialect::initialize() {
       >();
 
   qjs_runtime = std::unique_ptr<JSRuntime, QjsRuntimeDeleter>(JS_NewRuntime());
+  // Constant folding (see EmulateBinOp / EmulateUnaryOp in jsir_ops.cc)
+  // evaluates arithmetic on constants taken from the input program in this
+  // runtime. Cap its heap so that inputs such as repeated string concatenation
+  // cannot force unbounded allocations during folding; over-limit operations
+  // throw inside QuickJS and the expression is simply left unfolded.
+  constexpr size_t kQjsMemoryLimitBytes = 64 * 1024 * 1024;
+  JS_SetMemoryLimit(qjs_runtime.get(), kQjsMemoryLimitBytes);
   qjs_context = std::unique_ptr<JSContext, QjsContextDeleter>(
       JS_NewContext(qjs_runtime.get()));
 }
