@@ -15,6 +15,7 @@
 #ifndef MALDOCA_JS_IR_IR_H_
 #define MALDOCA_JS_IR_IR_H_
 
+#include <cstddef>
 #include <optional>
 #include <type_traits>
 
@@ -295,11 +296,24 @@ bool IsStmtRegion(mlir::Region &region);
 // most unrestrictive case).
 bool IsStmtsRegion(mlir::Region &region);
 
+// Heap limit of the QuickJS runtime that `JsirDialect` uses for constant
+// folding. Folding evaluates arithmetic on constants taken from the input
+// program, so this keeps inputs such as repeated string concatenation from
+// forcing unbounded allocations. Operations over the limit throw inside QuickJS
+// and the expression is left unfolded.
+inline constexpr size_t kQjsMemoryLimitBytes = size_t{2} * 1024 * 1024 * 1024;
+
 // Converts MLIR attribute to QuickJS value.
+//
+// Returns `std::nullopt` if `val` has no QuickJS equivalent, or if the
+// conversion fails (for example, because the QuickJS memory limit is reached).
 std::optional<QjsValue> MlirAttributeToQuickJsValue(JSContext *qjs_context,
                                                     mlir::Attribute val);
 
 // Converts QuickJS value to MLIR attribute.
+//
+// Returns `std::nullopt` if `val` has no MLIR attribute equivalent, or if the
+// conversion fails (for example, because the QuickJS memory limit is reached).
 std::optional<mlir::Attribute> QuickJsValueToMlirAttribute(
     JSContext *qjs_context, mlir::MLIRContext *context, JSValue val);
 
@@ -316,6 +330,12 @@ QjsValue EmulateBinOp(JSContext *qjs_context, std::string op, QjsValue left,
 // Emulates a Unary operation in QuickJS.
 QjsValue EmulateUnaryOp(JSContext *qjs_context, std::string op,
                        QjsValue operand);
+
+// Emulates `obj[key]` in QuickJS. Returns `std::nullopt` if the evaluation
+// fails (for example, because the QuickJS memory limit is reached).
+std::optional<mlir::Attribute> EmulateMemberAccessOp(mlir::MLIRContext *context,
+                                                     mlir::Attribute mlir_obj,
+                                                     mlir::Attribute mlir_key);
 
 class JsirArrowFunctionExpressionOp;
 

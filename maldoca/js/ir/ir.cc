@@ -63,6 +63,9 @@ void maldoca::JsirDialect::initialize() {
       >();
 
   qjs_runtime = std::unique_ptr<JSRuntime, QjsRuntimeDeleter>(JS_NewRuntime());
+  // Cap the heap of the constant-folding runtime (see kQjsMemoryLimitBytes in
+  // ir.h and EmulateBinOp / EmulateUnaryOp in jsir_ops.cc).
+  JS_SetMemoryLimit(qjs_runtime.get(), kQjsMemoryLimitBytes);
   qjs_context = std::unique_ptr<JSContext, QjsContextDeleter>(
       JS_NewContext(qjs_runtime.get()));
 }
