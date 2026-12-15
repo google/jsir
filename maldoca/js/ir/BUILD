@@ -404,6 +404,7 @@ py_binary(
     data = [
         ":jsir_gen",
     ],
+    type_checking = False,
     deps = [
         "@pypi//tqdm",
     ],
