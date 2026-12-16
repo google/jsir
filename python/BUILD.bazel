@@ -1,0 +1,76 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# The root of the `jsir` Python package and its wheel, for the open-source
+# Bazel build only. The Copybara export puts this directory at python/, and the
+# Python code of JSIR under python/jsir/.
+
+load("@rules_python//python:packaging.bzl", "py_package", "py_wheel")
+load("@rules_python//python:py_library.bzl", "py_library")
+
+package(default_applicable_licenses = ["//:license"])
+
+# Puts python/ on the Python path, so that `import jsir` works. Every Python
+# target of python/jsir depends on it.
+py_library(
+    name = "import_root",
+    imports = ["."],
+    visibility = ["//python/jsir:__subpackages__"],
+)
+
+# `:jsir_wheel` is not self-contained yet: the MLIR extensions link
+# libjsir_mlir_capi.so (//python/jsir/mlir:mlir_capi), which is outside the
+# wheel. build_wheel.sh runs auditwheel to copy that library into the wheel.
+py_package(
+    name = "jsir_package",
+    packages = ["python.jsir"],
+    deps = [
+        "//python/jsir:babel_source_map",
+        "//python/jsir/ast:ast_generated",
+        "//python/jsir/babel",
+        "//python/jsir/babel:parser_plugins",
+        "//python/jsir/driver",
+        "//python/jsir/ir:conversion",
+        "//python/jsir/ir:ir_template",
+        "//python/jsir/ir:jshir",
+        "//python/jsir/ir:jsir",
+        "//python/jsir/ir:jsir_gen_lib",
+        "//python/jsir/ir:py_dialects",
+        "//python/jsir/proto:babel_pb2",
+        "//python/jsir/proto:driver_pb2",
+        "//python/jsir/traverse:ast",
+        "//python/jsir/traverse:ir",
+    ],
+)
+
+py_wheel(
+    name = "jsir_wheel",
+    abi = "cp312",
+    distribution = "jsir",
+    extra_distinfo_files = {"//:LICENSE": "LICENSE"},
+    homepage = "https://github.com/google/jsir",
+    license = "Apache-2.0",
+    platform = "linux_x86_64",
+    python_requires = ">=3.12,<3.13",
+    python_tag = "cp312",
+    # Keep in sync with requirements.in.
+    requires = [
+        "dacite",
+        "protobuf~=6.31.1",
+    ],
+    strip_path_prefixes = ["python/"],
+    summary = "JSIR: an MLIR-based intermediate representation for JavaScript",
+    version = "0.0.1.dev0",
+    deps = [":jsir_package"],
+)

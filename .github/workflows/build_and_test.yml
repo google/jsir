@@ -39,6 +39,10 @@ jobs:
         run: |
           cd ${{ github.workspace }}
           bazelisk test //...
+      - name: Build and test the Python wheel
+        run: |
+          cd ${{ github.workspace }}
+          python/build_wheel.sh dist
       - run: echo "🍏 This job's status is ${JOB_STATUS}."
 
         env:
