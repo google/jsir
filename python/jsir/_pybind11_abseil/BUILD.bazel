@@ -1,0 +1,43 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# The `status` module of pybind11_abseil as `jsir._pybind11_abseil.status`, for
+# the open-source Bazel build only. The `absl::Status` casters of the pybind11
+# extensions import this module (see .bazelrc). In the wheel, it is in the
+# `jsir` package, so that the wheel does not install a top-level
+# `pybind11_abseil` package.
+#
+# This directory has no __init__.py, like the other directories of the `jsir`
+# package: build_wheel.sh runs the smoke test next to the source tree, and an
+# __init__.py here would hide the installed status.so.
+
+load("@rules_python//python:py_library.bzl", "py_library")
+load("//bazel:python.bzl", "python_package_files")
+
+package(
+    default_applicable_licenses = ["//:license"],
+    default_visibility = ["//python:__subpackages__"],
+)
+
+python_package_files(
+    name = "status_so",
+    srcs = ["@pybind11_abseil//pybind11_abseil:status.so"],
+    strip_prefix = "pybind11_abseil/",
+)
+
+py_library(
+    name = "status",
+    data = [":status_so"],
+    deps = ["//python:import_root"],
+)

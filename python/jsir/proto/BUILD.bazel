@@ -1,0 +1,77 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# The `jsir.proto` Python package, for the open-source Bazel build only: the
+# protobuf modules of the JSIR Python API, e.g. `jsir.proto.driver_pb2`.
+#
+# The protos are in //maldoca/js, so protoc generates `maldoca.js.*_pb2`
+# modules. The Python API and its users import them from `jsir.proto` instead,
+# so that everything is in the `jsir` package. The modules here are copies of
+# the generated modules, with the imports of each other changed. The `.proto`
+# file names in the descriptors stay the same.
+
+load("@rules_python//python:py_library.bzl", "py_library")
+
+package(
+    default_applicable_licenses = ["//:license"],
+    default_visibility = ["//:__subpackages__"],
+)
+
+# Copies the generated module `<name>_pb2.py` of `src`, and changes the imports
+# of the other modules here, e.g.
+# `from maldoca.js.babel import babel_pb2 as ...` to
+# `from jsir.proto import babel_pb2 as ...`.
+[
+    genrule(
+        name = name + "_pb2_py",
+        srcs = [src],
+        outs = [name + "_pb2.py"],
+        cmd = """
+            for f in $(locations {src}); do
+              case "$$f" in
+                */{name}_pb2.py)
+                  sed -E 's/^from maldoca\\.js\\.(babel|driver) import /from jsir.proto import /' "$$f" > $@
+                  ;;
+              esac
+            done
+            test -s $@
+        """.format(
+            name = name,
+            src = src,
+        ),
+    )
+    for name, src in [
+        ("babel", "//maldoca/js/babel:babel_py_pb2"),
+        ("driver", "//maldoca/js/driver:driver_py_pb2"),
+    ]
+]
+
+py_library(
+    name = "babel_pb2",
+    srcs = [":babel_pb2.py"],
+    deps = [
+        "//python:import_root",
+        "@pypi//protobuf",
+    ],
+)
+
+py_library(
+    name = "driver_pb2",
+    srcs = [":driver_pb2.py"],
+    deps = [
+        ":babel_pb2",
+        "//python:import_root",
+        "@pypi//protobuf",
+    ],
+)
