@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+load("@com_google_protobuf//bazel:py_proto_library.bzl", "py_proto_library")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("//maldoca/js:allowed_users.bzl", "JSIR_ALLOWED_USERS")
@@ -31,6 +32,11 @@ proto_library(
 proto_library(
     name = "babel_internal_proto",
     srcs = ["babel_internal.proto"],
+    deps = [":babel_proto"],
+)
+
+py_proto_library(
+    name = "babel_py_pb2",
     deps = [":babel_proto"],
 )
 
