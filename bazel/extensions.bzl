@@ -8,7 +8,7 @@ def _llvm_deps_impl(_):
 
     # LLVM is pinned to the same commit used in the Google monorepo. The export
     # from the Google monorepo sets it.
-    LLVM_COMMIT = "5bef2bfb8e0bc2799ea59359996bc50a31260b4b"
+    LLVM_COMMIT = "ae62bf30c096981790a54b24f1bd374704835ea1"
 
     # The build files from the LLVM monorepo are overlaid via llvm_configure
     # (called via use_repo_rule in MODULE.bazel) to produce @llvm-project.
