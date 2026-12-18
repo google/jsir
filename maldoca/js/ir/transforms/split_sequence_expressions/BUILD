@@ -19,7 +19,7 @@ licenses(["notice"])
 package(
     default_applicable_licenses = ["//:license"],
     default_visibility = [
-        "//maldoca/js:__subpackages__",
+        "//maldoca/js:__subpackages__", "//python:__subpackages__",
     ],
 )
 

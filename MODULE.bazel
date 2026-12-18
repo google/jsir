@@ -37,13 +37,26 @@ bazel_dep(name = "libxml2", version = "2.15.3")
 # https://registry.bazel.build/modules/rules_python
 bazel_dep(name = "rules_python", version = "1.0.0")
 
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12",
+)
+
 pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
 pip.parse(
     hub_name = "pypi",
-    python_version = "3.11",
+    python_version = "3.12",
     requirements_lock = "//:requirements.txt",
 )
 use_repo(pip, "pypi")
+
+# https://registry.bazel.build/modules/nanobind
+# The MLIR Python bindings of llvm-project and all Python extensions in
+# //python/jsir use nanobind.
+# Keep close to the version in the Google monorepo: the JSIR Python ops use
+# multiple inheritance, which nanobind 3 supports.
+bazel_dep(name = "nanobind", version = "3.1.0")
 
 # https://registry.bazel.build/modules/abseil-cpp
 bazel_dep(name = "abseil-cpp", version = "20260526.0")

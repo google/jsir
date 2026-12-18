@@ -1,0 +1,80 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# The `jsir.mlir` Python package (the MLIR Python bindings of llvm-project),
+# for the open-source Bazel build only. The Google monorepo has its own `mlir`
+# package.
+#
+# llvm-project's Bazel overlay provides the sources of the bindings, but not
+# the Python package. This package builds the part that JSIR uses: `ir`,
+# `dialects._ods_common` and the `_mlir` extension.
+#
+# The package is `jsir.mlir`, not `mlir`, so that the jsir wheel does not
+# conflict with other wheels that ship MLIR. The C++ code of the bindings finds
+# the package by name: .bazelrc sets MLIR_PYTHON_PACKAGE_PREFIX to `jsir.mlir.`.
+#
+# Every extension that passes MLIR objects to or from `jsir.mlir` must see the
+# same MLIR, so MLIR is in one shared library, `:mlir_capi`. `_mlir` and the
+# extensions of `mlir_python_extension` (//bazel:python.bzl) link it
+# dynamically.
+
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
+load("@rules_python//python:py_library.bzl", "py_library")
+load("//bazel:python.bzl", "NANOBIND_COPTS", "NANOBIND_FEATURES", "python_package_files")
+
+package(
+    default_applicable_licenses = ["//:license"],
+    default_visibility = ["//visibility:public"],
+)
+
+cc_shared_library(
+    name = "mlir_capi",
+    # All of MLIR and LLVM that this library links in is shared with the
+    # extensions that link it.
+    exports_filter = ["@llvm-project//:__subpackages__"],
+    shared_lib_name = "libjsir_mlir_capi.so",
+    deps = ["@llvm-project//mlir:MLIRBindingsPythonCAPIObjects"],
+)
+
+cc_binary(
+    name = "_mlir_libs/_mlir.so",
+    srcs = ["@llvm-project//mlir:lib/Bindings/Python/MainModule.cpp"],
+    copts = NANOBIND_COPTS,
+    dynamic_deps = [":mlir_capi"],
+    features = NANOBIND_FEATURES,
+    linkshared = 1,
+    deps = [
+        "@llvm-project//mlir:MLIRBindingsPythonCoreNoCAPI",
+        "@llvm-project//mlir:MLIRBindingsPythonNanobindHeaders",
+        "@nanobind",
+    ],
+)
+
+python_package_files(
+    name = "mlir_files",
+    srcs = [
+        "@llvm-project//mlir/python:DialectCorePyFiles",
+        "@llvm-project//mlir/python:IRPyFiles",
+        "@llvm-project//mlir/python:MlirLibsPyFiles",
+    ],
+    strip_prefix = "mlir/python/mlir/",
+)
+
+py_library(
+    name = "mlir",
+    srcs = [":mlir_files"],
+    data = [":_mlir_libs/_mlir.so"],
+    deps = ["//python:import_root"],
+)

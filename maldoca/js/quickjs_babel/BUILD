@@ -18,7 +18,7 @@ load("@rules_cc//cc:cc_test.bzl", "cc_test")
 package(
     default_applicable_licenses = ["//:license"],
     default_visibility = [
-        "//maldoca/js:__subpackages__",
+        "//maldoca/js:__subpackages__", "//python:__subpackages__",
     ],
 )
 

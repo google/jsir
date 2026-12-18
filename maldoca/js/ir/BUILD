@@ -287,7 +287,7 @@ cc_library(
     name = "utf16",
     srcs = ["utf16.cc"],
     hdrs = ["utf16.h"],
-    visibility = ["//maldoca/js:__subpackages__"],
+    visibility = ["//maldoca/js:__subpackages__", "//python:__subpackages__"],
     deps = [
         ":utf16_rs",
         "@abseil-cpp//absl/strings:string_view",

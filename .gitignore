@@ -5,3 +5,6 @@ MODULE.bazel.lock
 
 # The output symlinks of Bazel (bazel-bin, bazel-out, ...).
 /bazel-*
+
+# The wheels of python/build_wheel.sh.
+/dist/
