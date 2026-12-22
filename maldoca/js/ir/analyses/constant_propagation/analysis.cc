@@ -319,6 +319,20 @@ bool JsirConstantPropagationAnalysis::IsCfgEdgeExecutable(
       }
       return !JS_ToBool(qjs_context.get(), qjs_values[0].value().get());
     }
+    case LivenessKind::kLiveIfNullishOrUnknown: {
+      if (qjs_values.size() != 1 || !qjs_values[0].has_value()) {
+        return true;
+      }
+      JSValue value = qjs_values[0].value().get();
+      return JS_IsNull(value) || JS_IsUndefined(value);
+    }
+    case LivenessKind::kLiveIfNotNullishOrUnknown: {
+      if (qjs_values.size() != 1 || !qjs_values[0].has_value()) {
+        return true;
+      }
+      JSValue value = qjs_values[0].value().get();
+      return !JS_IsNull(value) && !JS_IsUndefined(value);
+    }
     case LivenessKind::kLiveIfEqualOrUnknown: {
       if (qjs_values.size() != 2 || !qjs_values[0].has_value() ||
           !qjs_values[1].has_value()) {
