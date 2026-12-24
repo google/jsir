@@ -94,6 +94,8 @@ class JsirStateElement : public mlir::AnalysisState {
 enum class LivenessKind {
   kLiveIfTruthyOrUnknown,
   kLiveIfFalsyOrUnknown,
+  kLiveIfNullishOrUnknown,
+  kLiveIfNotNullishOrUnknown,
   kLiveIfEqualOrUnknown,
   kLiveIfNotEqualOrUnknown
 };
@@ -183,6 +185,12 @@ class JsirGeneralCfgEdge
           break;
         case LivenessKind::kLiveIfFalsyOrUnknown:
           os << "LiveIfFalsyOrUnknown";
+          break;
+        case LivenessKind::kLiveIfNullishOrUnknown:
+          os << "LiveIfNullishOrUnknown";
+          break;
+        case LivenessKind::kLiveIfNotNullishOrUnknown:
+          os << "LiveIfNotNullishOrUnknown";
           break;
         case LivenessKind::kLiveIfEqualOrUnknown:
           os << "LiveIfEqualOrUnknown";
@@ -590,6 +598,20 @@ class JsirDataFlowAnalysis : public mlir::DataFlowAnalysis,
   LivenessInfo LiveIfFalsyOrUnknown(mlir::Value value) {
     return {
         .kind = LivenessKind::kLiveIfFalsyOrUnknown,
+        .values = {value},
+    };
+  }
+
+  LivenessInfo LiveIfNullishOrUnknown(mlir::Value value) {
+    return {
+        .kind = LivenessKind::kLiveIfNullishOrUnknown,
+        .values = {value},
+    };
+  }
+
+  LivenessInfo LiveIfNotNullishOrUnknown(mlir::Value value) {
+    return {
+        .kind = LivenessKind::kLiveIfNotNullishOrUnknown,
         .values = {value},
     };
   }
@@ -1376,38 +1398,61 @@ mlir::LogicalResult JsirDataFlowAnalysis<ValueT, StateT, direction>::initialize(
   // └──┴──►
   if (auto logical_expr = llvm::dyn_cast<JshirLogicalExpressionOp>(op);
       logical_expr != nullptr) {
-    mlir::Attribute comparison_attr;
+    mlir::Value left_value = logical_expr.getLeft();
+
     switch (*StringToJsLogicalOperator(logical_expr.getOperator_())) {
       case JsLogicalOperator::kAnd:
         // left && right => left ? right : left
-        comparison_attr = mlir::BoolAttr::get(logical_expr.getContext(), true);
+        MaybeEmplaceCfgEdges({
+            .from = Before(logical_expr),
+            .to = After(logical_expr),
+            .owner = &*logical_expr,
+            .liveness_info = LiveIfFalsyOrUnknown(left_value),
+            .pred_values = mlir::ValueRange{left_value},
+            .succ_values = logical_expr->getResults(),
+        });
+        MaybeEmplaceCfgEdges({
+            .from = Before(logical_expr),
+            .to = Before(logical_expr.getRight()),
+            .owner = &*logical_expr,
+            .liveness_info = LiveIfTruthyOrUnknown(left_value),
+        });
         break;
       case JsLogicalOperator::kOr:
         // left || right => left ? left : right
-        comparison_attr = mlir::BoolAttr::get(logical_expr.getContext(), false);
+        MaybeEmplaceCfgEdges({
+            .from = Before(logical_expr),
+            .to = After(logical_expr),
+            .owner = &*logical_expr,
+            .liveness_info = LiveIfTruthyOrUnknown(left_value),
+            .pred_values = mlir::ValueRange{left_value},
+            .succ_values = logical_expr->getResults(),
+        });
+        MaybeEmplaceCfgEdges({
+            .from = Before(logical_expr),
+            .to = Before(logical_expr.getRight()),
+            .owner = &*logical_expr,
+            .liveness_info = LiveIfFalsyOrUnknown(left_value),
+        });
         break;
       case JsLogicalOperator::kNullishCoalesce:
         // left ?? right => (left == null) ? right : left
-        comparison_attr = JsirNullLiteralAttr::get(logical_expr.getContext());
+        MaybeEmplaceCfgEdges({
+            .from = Before(logical_expr),
+            .to = After(logical_expr),
+            .owner = &*logical_expr,
+            .liveness_info = LiveIfNotNullishOrUnknown(left_value),
+            .pred_values = mlir::ValueRange{left_value},
+            .succ_values = logical_expr->getResults(),
+        });
+        MaybeEmplaceCfgEdges({
+            .from = Before(logical_expr),
+            .to = Before(logical_expr.getRight()),
+            .owner = &*logical_expr,
+            .liveness_info = LiveIfNullishOrUnknown(left_value),
+        });
         break;
     }
-
-    mlir::Value left_value = logical_expr.getLeft();
-
-    MaybeEmplaceCfgEdges({
-        .from = Before(logical_expr),
-        .to = After(logical_expr),
-        .owner = &*logical_expr,
-        .liveness_info = LiveIfNotEqualOrUnknown(left_value, comparison_attr),
-        .pred_values = mlir::ValueRange{left_value},
-        .succ_values = logical_expr->getResults(),
-    });
-    MaybeEmplaceCfgEdges({
-        .from = Before(logical_expr),
-        .to = Before(logical_expr.getRight()),
-        .owner = &*logical_expr,
-        .liveness_info = LiveIfEqualOrUnknown(left_value, comparison_attr),
-    });
     MaybeEmplaceCfgEdges({
         .from = After(logical_expr.getRight()),
         .to = After(logical_expr),

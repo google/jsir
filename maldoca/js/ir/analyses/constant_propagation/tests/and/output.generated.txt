@@ -1,65 +1,125 @@
 // JSIR:      "jsir.file"() <{comments = []}> ({
 // JSIR-NEXT:   "jsir.program"() <{source_type = "script"}> ({
 // JSIR-NEXT:     "jsir.variable_declaration"() <{kind = "var"}> ({
-// JSIR-NEXT:       %16 = "jsir.identifier_ref"() <{name = "a"}> : () -> !jsir.any
-// JSIR-NEXT:       %17 = "jsir.boolean_literal"() <{value = false}> : () -> !jsir.any
-// JSIR-NEXT:       %18 = "jshir.logical_expression"(%17) <{operator_ = "&&"}> ({
-// JSIR-NEXT:         %20 = "jsir.boolean_literal"() <{value = true}> : () -> !jsir.any
-// JSIR-NEXT:         "jsir.expr_region_end"(%20) : (!jsir.any) -> ()
+// JSIR-NEXT:       %32 = "jsir.identifier_ref"() <{name = "a"}> : () -> !jsir.any
+// JSIR-NEXT:       %33 = "jsir.boolean_literal"() <{value = false}> : () -> !jsir.any
+// JSIR-NEXT:       %34 = "jshir.logical_expression"(%33) <{operator_ = "&&"}> ({
+// JSIR-NEXT:         %36 = "jsir.boolean_literal"() <{value = true}> : () -> !jsir.any
+// JSIR-NEXT:         "jsir.expr_region_end"(%36) : (!jsir.any) -> ()
 // JSIR-NEXT:       }) : (!jsir.any) -> !jsir.any
-// JSIR-NEXT:       %19 = "jsir.variable_declarator"(%16, %18) : (!jsir.any, !jsir.any) -> !jsir.any
-// JSIR-NEXT:       "jsir.exprs_region_end"(%19) : (!jsir.any) -> ()
+// JSIR-NEXT:       %35 = "jsir.variable_declarator"(%32, %34) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:       "jsir.exprs_region_end"(%35) : (!jsir.any) -> ()
 // JSIR-NEXT:     }) : () -> ()
 // JSIR-NEXT:     "jsir.variable_declaration"() <{kind = "var"}> ({
-// JSIR-NEXT:       %16 = "jsir.identifier_ref"() <{name = "b"}> : () -> !jsir.any
-// JSIR-NEXT:       %17 = "jsir.boolean_literal"() <{value = true}> : () -> !jsir.any
-// JSIR-NEXT:       %18 = "jshir.logical_expression"(%17) <{operator_ = "&&"}> ({
-// JSIR-NEXT:         %20 = "jsir.boolean_literal"() <{value = false}> : () -> !jsir.any
-// JSIR-NEXT:         "jsir.expr_region_end"(%20) : (!jsir.any) -> ()
+// JSIR-NEXT:       %32 = "jsir.identifier_ref"() <{name = "b"}> : () -> !jsir.any
+// JSIR-NEXT:       %33 = "jsir.boolean_literal"() <{value = true}> : () -> !jsir.any
+// JSIR-NEXT:       %34 = "jshir.logical_expression"(%33) <{operator_ = "&&"}> ({
+// JSIR-NEXT:         %36 = "jsir.boolean_literal"() <{value = false}> : () -> !jsir.any
+// JSIR-NEXT:         "jsir.expr_region_end"(%36) : (!jsir.any) -> ()
 // JSIR-NEXT:       }) : (!jsir.any) -> !jsir.any
-// JSIR-NEXT:       %19 = "jsir.variable_declarator"(%16, %18) : (!jsir.any, !jsir.any) -> !jsir.any
-// JSIR-NEXT:       "jsir.exprs_region_end"(%19) : (!jsir.any) -> ()
+// JSIR-NEXT:       %35 = "jsir.variable_declarator"(%32, %34) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:       "jsir.exprs_region_end"(%35) : (!jsir.any) -> ()
 // JSIR-NEXT:     }) : () -> ()
 // JSIR-NEXT:     "jsir.variable_declaration"() <{kind = "var"}> ({
-// JSIR-NEXT:       %16 = "jsir.identifier_ref"() <{name = "c"}> : () -> !jsir.any
-// JSIR-NEXT:       %17 = "jsir.identifier"() <{name = "x"}> : () -> !jsir.any
-// JSIR-NEXT:       %18 = "jshir.logical_expression"(%17) <{operator_ = "&&"}> ({
-// JSIR-NEXT:         %20 = "jsir.boolean_literal"() <{value = true}> : () -> !jsir.any
-// JSIR-NEXT:         "jsir.expr_region_end"(%20) : (!jsir.any) -> ()
+// JSIR-NEXT:       %32 = "jsir.identifier_ref"() <{name = "c"}> : () -> !jsir.any
+// JSIR-NEXT:       %33 = "jsir.identifier"() <{name = "x"}> : () -> !jsir.any
+// JSIR-NEXT:       %34 = "jshir.logical_expression"(%33) <{operator_ = "&&"}> ({
+// JSIR-NEXT:         %36 = "jsir.boolean_literal"() <{value = true}> : () -> !jsir.any
+// JSIR-NEXT:         "jsir.expr_region_end"(%36) : (!jsir.any) -> ()
 // JSIR-NEXT:       }) : (!jsir.any) -> !jsir.any
-// JSIR-NEXT:       %19 = "jsir.variable_declarator"(%16, %18) : (!jsir.any, !jsir.any) -> !jsir.any
-// JSIR-NEXT:       "jsir.exprs_region_end"(%19) : (!jsir.any) -> ()
+// JSIR-NEXT:       %35 = "jsir.variable_declarator"(%32, %34) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:       "jsir.exprs_region_end"(%35) : (!jsir.any) -> ()
 // JSIR-NEXT:     }) : () -> ()
 // JSIR-NEXT:     "jsir.variable_declaration"() <{kind = "var"}> ({
-// JSIR-NEXT:       %16 = "jsir.identifier_ref"() <{name = "d"}> : () -> !jsir.any
-// JSIR-NEXT:       %17 = "jsir.identifier"() <{name = "x"}> : () -> !jsir.any
-// JSIR-NEXT:       %18 = "jshir.logical_expression"(%17) <{operator_ = "&&"}> ({
-// JSIR-NEXT:         %20 = "jsir.boolean_literal"() <{value = false}> : () -> !jsir.any
-// JSIR-NEXT:         "jsir.expr_region_end"(%20) : (!jsir.any) -> ()
+// JSIR-NEXT:       %32 = "jsir.identifier_ref"() <{name = "d"}> : () -> !jsir.any
+// JSIR-NEXT:       %33 = "jsir.identifier"() <{name = "x"}> : () -> !jsir.any
+// JSIR-NEXT:       %34 = "jshir.logical_expression"(%33) <{operator_ = "&&"}> ({
+// JSIR-NEXT:         %36 = "jsir.boolean_literal"() <{value = false}> : () -> !jsir.any
+// JSIR-NEXT:         "jsir.expr_region_end"(%36) : (!jsir.any) -> ()
 // JSIR-NEXT:       }) : (!jsir.any) -> !jsir.any
-// JSIR-NEXT:       %19 = "jsir.variable_declarator"(%16, %18) : (!jsir.any, !jsir.any) -> !jsir.any
-// JSIR-NEXT:       "jsir.exprs_region_end"(%19) : (!jsir.any) -> ()
+// JSIR-NEXT:       %35 = "jsir.variable_declarator"(%32, %34) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:       "jsir.exprs_region_end"(%35) : (!jsir.any) -> ()
+// JSIR-NEXT:     }) : () -> ()
+// JSIR-NEXT:     "jsir.variable_declaration"() <{kind = "var"}> ({
+// JSIR-NEXT:       %32 = "jsir.identifier_ref"() <{name = "e"}> : () -> !jsir.any
+// JSIR-NEXT:       %33 = "jsir.numeric_literal"() <{value = 2.000000e+00 : f64}> : () -> !jsir.any
+// JSIR-NEXT:       %34 = "jshir.logical_expression"(%33) <{operator_ = "&&"}> ({
+// JSIR-NEXT:         %36 = "jsir.numeric_literal"() <{value = 4.200000e+01 : f64}> : () -> !jsir.any
+// JSIR-NEXT:         "jsir.expr_region_end"(%36) : (!jsir.any) -> ()
+// JSIR-NEXT:       }) : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:       %35 = "jsir.variable_declarator"(%32, %34) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:       "jsir.exprs_region_end"(%35) : (!jsir.any) -> ()
+// JSIR-NEXT:     }) : () -> ()
+// JSIR-NEXT:     "jsir.variable_declaration"() <{kind = "var"}> ({
+// JSIR-NEXT:       %32 = "jsir.identifier_ref"() <{name = "f"}> : () -> !jsir.any
+// JSIR-NEXT:       %33 = "jsir.numeric_literal"() <{value = 0.000000e+00 : f64}> : () -> !jsir.any
+// JSIR-NEXT:       %34 = "jshir.logical_expression"(%33) <{operator_ = "&&"}> ({
+// JSIR-NEXT:         %36 = "jsir.numeric_literal"() <{value = 4.200000e+01 : f64}> : () -> !jsir.any
+// JSIR-NEXT:         "jsir.expr_region_end"(%36) : (!jsir.any) -> ()
+// JSIR-NEXT:       }) : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:       %35 = "jsir.variable_declarator"(%32, %34) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:       "jsir.exprs_region_end"(%35) : (!jsir.any) -> ()
+// JSIR-NEXT:     }) : () -> ()
+// JSIR-NEXT:     "jsir.variable_declaration"() <{kind = "var"}> ({
+// JSIR-NEXT:       %32 = "jsir.identifier_ref"() <{name = "g"}> : () -> !jsir.any
+// JSIR-NEXT:       %33 = "jsir.string_literal"() <{value = "hello"}> : () -> !jsir.any
+// JSIR-NEXT:       %34 = "jshir.logical_expression"(%33) <{operator_ = "&&"}> ({
+// JSIR-NEXT:         %36 = "jsir.numeric_literal"() <{value = 4.200000e+01 : f64}> : () -> !jsir.any
+// JSIR-NEXT:         "jsir.expr_region_end"(%36) : (!jsir.any) -> ()
+// JSIR-NEXT:       }) : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:       %35 = "jsir.variable_declarator"(%32, %34) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:       "jsir.exprs_region_end"(%35) : (!jsir.any) -> ()
+// JSIR-NEXT:     }) : () -> ()
+// JSIR-NEXT:     "jsir.variable_declaration"() <{kind = "var"}> ({
+// JSIR-NEXT:       %32 = "jsir.identifier_ref"() <{name = "h"}> : () -> !jsir.any
+// JSIR-NEXT:       %33 = "jsir.string_literal"() <{value = ""}> : () -> !jsir.any
+// JSIR-NEXT:       %34 = "jshir.logical_expression"(%33) <{operator_ = "&&"}> ({
+// JSIR-NEXT:         %36 = "jsir.numeric_literal"() <{value = 4.200000e+01 : f64}> : () -> !jsir.any
+// JSIR-NEXT:         "jsir.expr_region_end"(%36) : (!jsir.any) -> ()
+// JSIR-NEXT:       }) : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:       %35 = "jsir.variable_declarator"(%32, %34) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:       "jsir.exprs_region_end"(%35) : (!jsir.any) -> ()
 // JSIR-NEXT:     }) : () -> ()
 // JSIR-NEXT:     %0 = "jsir.identifier"() <{name = "console"}> : () -> !jsir.any
-// JSIR-NEXT:     %1 = "jsir.member_expression"(%0) <{literal_property = #jsir<identifier <L 5 C 8>, <L 5 C 11>, "log", 93, 96, 0, "log">}> : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:     %1 = "jsir.member_expression"(%0) <{literal_property = #jsir<identifier <L 9 C 8>, <L 9 C 11>, "log", 168, 171, 0, "log">}> : (!jsir.any) -> !jsir.any
 // JSIR-NEXT:     %2 = "jsir.identifier"() <{name = "a"}> : () -> !jsir.any
 // JSIR-NEXT:     %3 = "jsir.call_expression"(%1, %2) : (!jsir.any, !jsir.any) -> !jsir.any
 // JSIR-NEXT:     "jsir.expression_statement"(%3) : (!jsir.any) -> ()
 // JSIR-NEXT:     %4 = "jsir.identifier"() <{name = "console"}> : () -> !jsir.any
-// JSIR-NEXT:     %5 = "jsir.member_expression"(%4) <{literal_property = #jsir<identifier <L 6 C 8>, <L 6 C 11>, "log", 109, 112, 0, "log">}> : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:     %5 = "jsir.member_expression"(%4) <{literal_property = #jsir<identifier <L 10 C 8>, <L 10 C 11>, "log", 184, 187, 0, "log">}> : (!jsir.any) -> !jsir.any
 // JSIR-NEXT:     %6 = "jsir.identifier"() <{name = "b"}> : () -> !jsir.any
 // JSIR-NEXT:     %7 = "jsir.call_expression"(%5, %6) : (!jsir.any, !jsir.any) -> !jsir.any
 // JSIR-NEXT:     "jsir.expression_statement"(%7) : (!jsir.any) -> ()
 // JSIR-NEXT:     %8 = "jsir.identifier"() <{name = "console"}> : () -> !jsir.any
-// JSIR-NEXT:     %9 = "jsir.member_expression"(%8) <{literal_property = #jsir<identifier <L 7 C 8>, <L 7 C 11>, "log", 125, 128, 0, "log">}> : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:     %9 = "jsir.member_expression"(%8) <{literal_property = #jsir<identifier <L 11 C 8>, <L 11 C 11>, "log", 200, 203, 0, "log">}> : (!jsir.any) -> !jsir.any
 // JSIR-NEXT:     %10 = "jsir.identifier"() <{name = "c"}> : () -> !jsir.any
 // JSIR-NEXT:     %11 = "jsir.call_expression"(%9, %10) : (!jsir.any, !jsir.any) -> !jsir.any
 // JSIR-NEXT:     "jsir.expression_statement"(%11) : (!jsir.any) -> ()
 // JSIR-NEXT:     %12 = "jsir.identifier"() <{name = "console"}> : () -> !jsir.any
-// JSIR-NEXT:     %13 = "jsir.member_expression"(%12) <{literal_property = #jsir<identifier <L 8 C 8>, <L 8 C 11>, "log", 141, 144, 0, "log">}> : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:     %13 = "jsir.member_expression"(%12) <{literal_property = #jsir<identifier <L 12 C 8>, <L 12 C 11>, "log", 216, 219, 0, "log">}> : (!jsir.any) -> !jsir.any
 // JSIR-NEXT:     %14 = "jsir.identifier"() <{name = "d"}> : () -> !jsir.any
 // JSIR-NEXT:     %15 = "jsir.call_expression"(%13, %14) : (!jsir.any, !jsir.any) -> !jsir.any
 // JSIR-NEXT:     "jsir.expression_statement"(%15) : (!jsir.any) -> ()
+// JSIR-NEXT:     %16 = "jsir.identifier"() <{name = "console"}> : () -> !jsir.any
+// JSIR-NEXT:     %17 = "jsir.member_expression"(%16) <{literal_property = #jsir<identifier <L 13 C 8>, <L 13 C 11>, "log", 232, 235, 0, "log">}> : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:     %18 = "jsir.identifier"() <{name = "e"}> : () -> !jsir.any
+// JSIR-NEXT:     %19 = "jsir.call_expression"(%17, %18) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:     "jsir.expression_statement"(%19) : (!jsir.any) -> ()
+// JSIR-NEXT:     %20 = "jsir.identifier"() <{name = "console"}> : () -> !jsir.any
+// JSIR-NEXT:     %21 = "jsir.member_expression"(%20) <{literal_property = #jsir<identifier <L 14 C 8>, <L 14 C 11>, "log", 248, 251, 0, "log">}> : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:     %22 = "jsir.identifier"() <{name = "f"}> : () -> !jsir.any
+// JSIR-NEXT:     %23 = "jsir.call_expression"(%21, %22) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:     "jsir.expression_statement"(%23) : (!jsir.any) -> ()
+// JSIR-NEXT:     %24 = "jsir.identifier"() <{name = "console"}> : () -> !jsir.any
+// JSIR-NEXT:     %25 = "jsir.member_expression"(%24) <{literal_property = #jsir<identifier <L 15 C 8>, <L 15 C 11>, "log", 264, 267, 0, "log">}> : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:     %26 = "jsir.identifier"() <{name = "g"}> : () -> !jsir.any
+// JSIR-NEXT:     %27 = "jsir.call_expression"(%25, %26) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:     "jsir.expression_statement"(%27) : (!jsir.any) -> ()
+// JSIR-NEXT:     %28 = "jsir.identifier"() <{name = "console"}> : () -> !jsir.any
+// JSIR-NEXT:     %29 = "jsir.member_expression"(%28) <{literal_property = #jsir<identifier <L 16 C 8>, <L 16 C 11>, "log", 280, 283, 0, "log">}> : (!jsir.any) -> !jsir.any
+// JSIR-NEXT:     %30 = "jsir.identifier"() <{name = "h"}> : () -> !jsir.any
+// JSIR-NEXT:     %31 = "jsir.call_expression"(%29, %30) : (!jsir.any, !jsir.any) -> !jsir.any
+// JSIR-NEXT:     "jsir.expression_statement"(%31) : (!jsir.any) -> ()
 // JSIR-NEXT:   }, {
 // JSIR-NEXT:   ^bb0:
 // JSIR-NEXT:   }) : () -> ()
@@ -76,28 +136,28 @@
 // JSIR-NEXT:           ^bb0:
 // JSIR-NEXT:               // <executable>
 // JSIR-NEXT:               // State [default = <unknown>] { }
-// JSIR-NEXT:             %16 = jsir.identifier_ref {"a"}
-// JSIR-NEXT:               // %16 = <unknown>
+// JSIR-NEXT:             %32 = jsir.identifier_ref {"a"}
+// JSIR-NEXT:               // %32 = <unknown>
 // JSIR-NEXT:               // State [default = <unknown>] { }
-// JSIR-NEXT:             %17 = jsir.boolean_literal {false}
-// JSIR-NEXT:               // %17 = false
+// JSIR-NEXT:             %33 = jsir.boolean_literal {false}
+// JSIR-NEXT:               // %33 = false
 // JSIR-NEXT:               // State [default = <unknown>] { }
-// JSIR-NEXT:             %18 = jshir.logical_expression (%17) {"&&"} ({
+// JSIR-NEXT:             %34 = jshir.logical_expression (%33) {"&&"} ({
 // JSIR-NEXT:               ^bb0:
 // JSIR-NEXT:                   // <not executable>
 // JSIR-NEXT:                   // State [default = <uninitialized>] { }
-// JSIR-NEXT:                 %20 = jsir.boolean_literal {true}
-// JSIR-NEXT:                   // %20 = <uninitialized>
+// JSIR-NEXT:                 %36 = jsir.boolean_literal {true}
+// JSIR-NEXT:                   // %36 = <uninitialized>
 // JSIR-NEXT:                   // State [default = <uninitialized>] { }
-// JSIR-NEXT:                 jsir.expr_region_end (%20)
+// JSIR-NEXT:                 jsir.expr_region_end (%36)
 // JSIR-NEXT:                   // State [default = <uninitialized>] { }
 // JSIR-NEXT:             })
-// JSIR-NEXT:               // %18 = false
+// JSIR-NEXT:               // %34 = false
 // JSIR-NEXT:               // State [default = <unknown>] { }
-// JSIR-NEXT:             %19 = jsir.variable_declarator (%16, %18)
-// JSIR-NEXT:               // %19 = <uninitialized>
+// JSIR-NEXT:             %35 = jsir.variable_declarator (%32, %34)
+// JSIR-NEXT:               // %35 = <uninitialized>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> }
-// JSIR-NEXT:             jsir.exprs_region_end (%19)
+// JSIR-NEXT:             jsir.exprs_region_end (%35)
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> }
 // JSIR-NEXT:         })
 // JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> }
@@ -105,28 +165,28 @@
 // JSIR-NEXT:           ^bb0:
 // JSIR-NEXT:               // <executable>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> }
-// JSIR-NEXT:             %16 = jsir.identifier_ref {"b"}
-// JSIR-NEXT:               // %16 = <unknown>
+// JSIR-NEXT:             %32 = jsir.identifier_ref {"b"}
+// JSIR-NEXT:               // %32 = <unknown>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> }
-// JSIR-NEXT:             %17 = jsir.boolean_literal {true}
-// JSIR-NEXT:               // %17 = true
+// JSIR-NEXT:             %33 = jsir.boolean_literal {true}
+// JSIR-NEXT:               // %33 = true
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> }
-// JSIR-NEXT:             %18 = jshir.logical_expression (%17) {"&&"} ({
+// JSIR-NEXT:             %34 = jshir.logical_expression (%33) {"&&"} ({
 // JSIR-NEXT:               ^bb0:
 // JSIR-NEXT:                   // <executable>
 // JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> }
-// JSIR-NEXT:                 %20 = jsir.boolean_literal {false}
-// JSIR-NEXT:                   // %20 = false
+// JSIR-NEXT:                 %36 = jsir.boolean_literal {false}
+// JSIR-NEXT:                   // %36 = false
 // JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> }
-// JSIR-NEXT:                 jsir.expr_region_end (%20)
+// JSIR-NEXT:                 jsir.expr_region_end (%36)
 // JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> }
 // JSIR-NEXT:             })
-// JSIR-NEXT:               // %18 = false
+// JSIR-NEXT:               // %34 = false
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> }
-// JSIR-NEXT:             %19 = jsir.variable_declarator (%16, %18)
-// JSIR-NEXT:               // %19 = <uninitialized>
+// JSIR-NEXT:             %35 = jsir.variable_declarator (%32, %34)
+// JSIR-NEXT:               // %35 = <uninitialized>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:             jsir.exprs_region_end (%19)
+// JSIR-NEXT:             jsir.exprs_region_end (%35)
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
 // JSIR-NEXT:         })
 // JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
@@ -134,28 +194,28 @@
 // JSIR-NEXT:           ^bb0:
 // JSIR-NEXT:               // <executable>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:             %16 = jsir.identifier_ref {"c"}
-// JSIR-NEXT:               // %16 = <unknown>
+// JSIR-NEXT:             %32 = jsir.identifier_ref {"c"}
+// JSIR-NEXT:               // %32 = <unknown>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:             %17 = jsir.identifier {"x"}
-// JSIR-NEXT:               // %17 = <unknown>
+// JSIR-NEXT:             %33 = jsir.identifier {"x"}
+// JSIR-NEXT:               // %33 = <unknown>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:             %18 = jshir.logical_expression (%17) {"&&"} ({
+// JSIR-NEXT:             %34 = jshir.logical_expression (%33) {"&&"} ({
 // JSIR-NEXT:               ^bb0:
 // JSIR-NEXT:                   // <executable>
 // JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:                 %20 = jsir.boolean_literal {true}
-// JSIR-NEXT:                   // %20 = true
+// JSIR-NEXT:                 %36 = jsir.boolean_literal {true}
+// JSIR-NEXT:                   // %36 = true
 // JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:                 jsir.expr_region_end (%20)
+// JSIR-NEXT:                 jsir.expr_region_end (%36)
 // JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
 // JSIR-NEXT:             })
-// JSIR-NEXT:               // %18 = <unknown>
+// JSIR-NEXT:               // %34 = <unknown>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:             %19 = jsir.variable_declarator (%16, %18)
-// JSIR-NEXT:               // %19 = <uninitialized>
+// JSIR-NEXT:             %35 = jsir.variable_declarator (%32, %34)
+// JSIR-NEXT:               // %35 = <uninitialized>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:             jsir.exprs_region_end (%19)
+// JSIR-NEXT:             jsir.exprs_region_end (%35)
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
 // JSIR-NEXT:         })
 // JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
@@ -163,87 +223,259 @@
 // JSIR-NEXT:           ^bb0:
 // JSIR-NEXT:               // <executable>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:             %16 = jsir.identifier_ref {"d"}
-// JSIR-NEXT:               // %16 = <unknown>
+// JSIR-NEXT:             %32 = jsir.identifier_ref {"d"}
+// JSIR-NEXT:               // %32 = <unknown>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:             %17 = jsir.identifier {"x"}
-// JSIR-NEXT:               // %17 = <unknown>
+// JSIR-NEXT:             %33 = jsir.identifier {"x"}
+// JSIR-NEXT:               // %33 = <unknown>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:             %18 = jshir.logical_expression (%17) {"&&"} ({
+// JSIR-NEXT:             %34 = jshir.logical_expression (%33) {"&&"} ({
 // JSIR-NEXT:               ^bb0:
 // JSIR-NEXT:                   // <executable>
 // JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:                 %20 = jsir.boolean_literal {false}
-// JSIR-NEXT:                   // %20 = false
+// JSIR-NEXT:                 %36 = jsir.boolean_literal {false}
+// JSIR-NEXT:                   // %36 = false
 // JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:                 jsir.expr_region_end (%20)
+// JSIR-NEXT:                 jsir.expr_region_end (%36)
 // JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
 // JSIR-NEXT:             })
-// JSIR-NEXT:               // %18 = <unknown>
+// JSIR-NEXT:               // %34 = <unknown>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:             %19 = jsir.variable_declarator (%16, %18)
-// JSIR-NEXT:               // %19 = <uninitialized>
+// JSIR-NEXT:             %35 = jsir.variable_declarator (%32, %34)
+// JSIR-NEXT:               // %35 = <uninitialized>
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:             jsir.exprs_region_end (%19)
+// JSIR-NEXT:             jsir.exprs_region_end (%35)
 // JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
 // JSIR-NEXT:         })
 // JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:         jsir.variable_declaration {"var"} ({
+// JSIR-NEXT:           ^bb0:
+// JSIR-NEXT:               // <executable>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:             %32 = jsir.identifier_ref {"e"}
+// JSIR-NEXT:               // %32 = <unknown>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:             %33 = jsir.numeric_literal {2.000000e+00 : f64}
+// JSIR-NEXT:               // %33 = 2.000000e+00 : f64
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:             %34 = jshir.logical_expression (%33) {"&&"} ({
+// JSIR-NEXT:               ^bb0:
+// JSIR-NEXT:                   // <executable>
+// JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:                 %36 = jsir.numeric_literal {4.200000e+01 : f64}
+// JSIR-NEXT:                   // %36 = 4.200000e+01 : f64
+// JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:                 jsir.expr_region_end (%36)
+// JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:             })
+// JSIR-NEXT:               // %34 = 4.200000e+01 : f64
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:             %35 = jsir.variable_declarator (%32, %34)
+// JSIR-NEXT:               // %35 = <uninitialized>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> }
+// JSIR-NEXT:             jsir.exprs_region_end (%35)
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> }
+// JSIR-NEXT:         })
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> }
+// JSIR-NEXT:         jsir.variable_declaration {"var"} ({
+// JSIR-NEXT:           ^bb0:
+// JSIR-NEXT:               // <executable>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> }
+// JSIR-NEXT:             %32 = jsir.identifier_ref {"f"}
+// JSIR-NEXT:               // %32 = <unknown>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> }
+// JSIR-NEXT:             %33 = jsir.numeric_literal {0.000000e+00 : f64}
+// JSIR-NEXT:               // %33 = 0.000000e+00 : f64
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> }
+// JSIR-NEXT:             %34 = jshir.logical_expression (%33) {"&&"} ({
+// JSIR-NEXT:               ^bb0:
+// JSIR-NEXT:                   // <not executable>
+// JSIR-NEXT:                   // State [default = <uninitialized>] { }
+// JSIR-NEXT:                 %36 = jsir.numeric_literal {4.200000e+01 : f64}
+// JSIR-NEXT:                   // %36 = <uninitialized>
+// JSIR-NEXT:                   // State [default = <uninitialized>] { }
+// JSIR-NEXT:                 jsir.expr_region_end (%36)
+// JSIR-NEXT:                   // State [default = <uninitialized>] { }
+// JSIR-NEXT:             })
+// JSIR-NEXT:               // %34 = 0.000000e+00 : f64
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> }
+// JSIR-NEXT:             %35 = jsir.variable_declarator (%32, %34)
+// JSIR-NEXT:               // %35 = <uninitialized>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> }
+// JSIR-NEXT:             jsir.exprs_region_end (%35)
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> }
+// JSIR-NEXT:         })
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> }
+// JSIR-NEXT:         jsir.variable_declaration {"var"} ({
+// JSIR-NEXT:           ^bb0:
+// JSIR-NEXT:               // <executable>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> }
+// JSIR-NEXT:             %32 = jsir.identifier_ref {"g"}
+// JSIR-NEXT:               // %32 = <unknown>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> }
+// JSIR-NEXT:             %33 = jsir.string_literal {"hello"}
+// JSIR-NEXT:               // %33 = "hello"
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> }
+// JSIR-NEXT:             %34 = jshir.logical_expression (%33) {"&&"} ({
+// JSIR-NEXT:               ^bb0:
+// JSIR-NEXT:                   // <executable>
+// JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> }
+// JSIR-NEXT:                 %36 = jsir.numeric_literal {4.200000e+01 : f64}
+// JSIR-NEXT:                   // %36 = 4.200000e+01 : f64
+// JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> }
+// JSIR-NEXT:                 jsir.expr_region_end (%36)
+// JSIR-NEXT:                   // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> }
+// JSIR-NEXT:             })
+// JSIR-NEXT:               // %34 = 4.200000e+01 : f64
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> }
+// JSIR-NEXT:             %35 = jsir.variable_declarator (%32, %34)
+// JSIR-NEXT:               // %35 = <uninitialized>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> }
+// JSIR-NEXT:             jsir.exprs_region_end (%35)
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> }
+// JSIR-NEXT:         })
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> }
+// JSIR-NEXT:         jsir.variable_declaration {"var"} ({
+// JSIR-NEXT:           ^bb0:
+// JSIR-NEXT:               // <executable>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> }
+// JSIR-NEXT:             %32 = jsir.identifier_ref {"h"}
+// JSIR-NEXT:               // %32 = <unknown>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> }
+// JSIR-NEXT:             %33 = jsir.string_literal {""}
+// JSIR-NEXT:               // %33 = ""
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> }
+// JSIR-NEXT:             %34 = jshir.logical_expression (%33) {"&&"} ({
+// JSIR-NEXT:               ^bb0:
+// JSIR-NEXT:                   // <not executable>
+// JSIR-NEXT:                   // State [default = <uninitialized>] { }
+// JSIR-NEXT:                 %36 = jsir.numeric_literal {4.200000e+01 : f64}
+// JSIR-NEXT:                   // %36 = <uninitialized>
+// JSIR-NEXT:                   // State [default = <uninitialized>] { }
+// JSIR-NEXT:                 jsir.expr_region_end (%36)
+// JSIR-NEXT:                   // State [default = <uninitialized>] { }
+// JSIR-NEXT:             })
+// JSIR-NEXT:               // %34 = ""
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> }
+// JSIR-NEXT:             %35 = jsir.variable_declarator (%32, %34)
+// JSIR-NEXT:               // %35 = <uninitialized>
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:             jsir.exprs_region_end (%35)
+// JSIR-NEXT:               // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         })
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %0 = jsir.identifier {"console"}
 // JSIR-NEXT:           // %0 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:         %1 = jsir.member_expression (%0) {#jsir<identifier <L 5 C 8>, <L 5 C 11>, "log", 93, 96, 0, "log">}
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %1 = jsir.member_expression (%0) {#jsir<identifier <L 9 C 8>, <L 9 C 11>, "log", 168, 171, 0, "log">}
 // JSIR-NEXT:           // %1 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %2 = jsir.identifier {"a"}
 // JSIR-NEXT:           // %2 = false
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %3 = jsir.call_expression (%1, %2)
 // JSIR-NEXT:           // %3 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         jsir.expression_statement (%3)
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %4 = jsir.identifier {"console"}
 // JSIR-NEXT:           // %4 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:         %5 = jsir.member_expression (%4) {#jsir<identifier <L 6 C 8>, <L 6 C 11>, "log", 109, 112, 0, "log">}
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %5 = jsir.member_expression (%4) {#jsir<identifier <L 10 C 8>, <L 10 C 11>, "log", 184, 187, 0, "log">}
 // JSIR-NEXT:           // %5 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %6 = jsir.identifier {"b"}
 // JSIR-NEXT:           // %6 = false
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %7 = jsir.call_expression (%5, %6)
 // JSIR-NEXT:           // %7 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         jsir.expression_statement (%7)
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %8 = jsir.identifier {"console"}
 // JSIR-NEXT:           // %8 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:         %9 = jsir.member_expression (%8) {#jsir<identifier <L 7 C 8>, <L 7 C 11>, "log", 125, 128, 0, "log">}
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %9 = jsir.member_expression (%8) {#jsir<identifier <L 11 C 8>, <L 11 C 11>, "log", 200, 203, 0, "log">}
 // JSIR-NEXT:           // %9 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %10 = jsir.identifier {"c"}
 // JSIR-NEXT:           // %10 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %11 = jsir.call_expression (%9, %10)
 // JSIR-NEXT:           // %11 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         jsir.expression_statement (%11)
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %12 = jsir.identifier {"console"}
 // JSIR-NEXT:           // %12 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
-// JSIR-NEXT:         %13 = jsir.member_expression (%12) {#jsir<identifier <L 8 C 8>, <L 8 C 11>, "log", 141, 144, 0, "log">}
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %13 = jsir.member_expression (%12) {#jsir<identifier <L 12 C 8>, <L 12 C 11>, "log", 216, 219, 0, "log">}
 // JSIR-NEXT:           // %13 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %14 = jsir.identifier {"d"}
 // JSIR-NEXT:           // %14 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         %15 = jsir.call_expression (%13, %14)
 // JSIR-NEXT:           // %15 = <unknown>
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:         jsir.expression_statement (%15)
-// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> }
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %16 = jsir.identifier {"console"}
+// JSIR-NEXT:           // %16 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %17 = jsir.member_expression (%16) {#jsir<identifier <L 13 C 8>, <L 13 C 11>, "log", 232, 235, 0, "log">}
+// JSIR-NEXT:           // %17 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %18 = jsir.identifier {"e"}
+// JSIR-NEXT:           // %18 = 4.200000e+01 : f64
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %19 = jsir.call_expression (%17, %18)
+// JSIR-NEXT:           // %19 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         jsir.expression_statement (%19)
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %20 = jsir.identifier {"console"}
+// JSIR-NEXT:           // %20 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %21 = jsir.member_expression (%20) {#jsir<identifier <L 14 C 8>, <L 14 C 11>, "log", 248, 251, 0, "log">}
+// JSIR-NEXT:           // %21 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %22 = jsir.identifier {"f"}
+// JSIR-NEXT:           // %22 = 0.000000e+00 : f64
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %23 = jsir.call_expression (%21, %22)
+// JSIR-NEXT:           // %23 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         jsir.expression_statement (%23)
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %24 = jsir.identifier {"console"}
+// JSIR-NEXT:           // %24 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %25 = jsir.member_expression (%24) {#jsir<identifier <L 15 C 8>, <L 15 C 11>, "log", 264, 267, 0, "log">}
+// JSIR-NEXT:           // %25 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %26 = jsir.identifier {"g"}
+// JSIR-NEXT:           // %26 = 4.200000e+01 : f64
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %27 = jsir.call_expression (%25, %26)
+// JSIR-NEXT:           // %27 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         jsir.expression_statement (%27)
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %28 = jsir.identifier {"console"}
+// JSIR-NEXT:           // %28 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %29 = jsir.member_expression (%28) {#jsir<identifier <L 16 C 8>, <L 16 C 11>, "log", 280, 283, 0, "log">}
+// JSIR-NEXT:           // %29 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %30 = jsir.identifier {"h"}
+// JSIR-NEXT:           // %30 = ""
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         %31 = jsir.call_expression (%29, %30)
+// JSIR-NEXT:           // %31 = <unknown>
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
+// JSIR-NEXT:         jsir.expression_statement (%31)
+// JSIR-NEXT:           // State [default = <unknown>] { <a#0 : false> <b#1 : false> <e#4 : 4.200000e+01 : f64> <f#5 : 0.000000e+00 : f64> <g#6 : 4.200000e+01 : f64> <h#7 : ""> }
 // JSIR-NEXT:     }, {
 // JSIR-NEXT:       ^bb0:
 // JSIR-NEXT:           // <executable>
