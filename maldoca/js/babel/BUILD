@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+load("@com_google_protobuf//bazel:py_proto_library.bzl", "py_proto_library")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("//maldoca/js:allowed_users.bzl", "JSIR_ALLOWED_USERS")
@@ -34,10 +35,15 @@ proto_library(
     deps = [":babel_proto"],
 )
 
+py_proto_library(
+    name = "babel_py_pb2",
+    deps = [":babel_proto"],
+)
+
 cc_proto_library(
     name = "babel_cc_proto",
     visibility = [
-        "//maldoca/js:__subpackages__",
+        "//maldoca/js:__subpackages__", "//python:__subpackages__",
     ],
     deps = [":babel_proto"],
 )
@@ -51,7 +57,7 @@ cc_library(
     name = "babel",
     hdrs = ["babel.h"],
     visibility = [
-        "//maldoca/js:__subpackages__",
+        "//maldoca/js:__subpackages__", "//python:__subpackages__",
         "//maldoca/js/flume/jscat:__pkg__",
     ],
     deps = [

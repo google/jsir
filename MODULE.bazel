@@ -37,13 +37,43 @@ bazel_dep(name = "libxml2", version = "2.15.3")
 # https://registry.bazel.build/modules/rules_python
 bazel_dep(name = "rules_python", version = "1.0.0")
 
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12",
+)
+
 pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
 pip.parse(
-    hub_name = "pypi",
-    python_version = "3.11",
+    # pybind11_abseil also has a pip hub named "pypi", and hub names must be
+    # unique across modules. This module still calls the hub @pypi.
+    hub_name = "jsir_pypi",
+    python_version = "3.12",
     requirements_lock = "//:requirements.txt",
 )
-use_repo(pip, "pypi")
+use_repo(pip, pypi = "jsir_pypi")
+
+# https://registry.bazel.build/modules/nanobind
+# The MLIR Python bindings of llvm-project and the JSIR MLIR extension
+# (//python/jsir/ir:_jsir_ext) use nanobind.
+# Keep close to the version in the Google monorepo: the JSIR Python ops use
+# multiple inheritance, which nanobind 3 supports.
+bazel_dep(name = "nanobind", version = "3.1.0")
+
+# The other Python extensions of //python/jsir use pybind11, with the
+# casters of pybind11_abseil and pybind11_protobuf.
+# https://registry.bazel.build/modules/pybind11_bazel
+# Version 3 needs a newer rules_python.
+bazel_dep(name = "pybind11_bazel", version = "2.13.6")
+
+pybind11_configure = use_extension("@pybind11_bazel//:internal_configure.bzl", "internal_configure_extension")
+use_repo(pybind11_configure, "pybind11")
+
+# https://registry.bazel.build/modules/pybind11_abseil
+bazel_dep(name = "pybind11_abseil", version = "202402.0")
+
+# https://registry.bazel.build/modules/pybind11_protobuf
+bazel_dep(name = "pybind11_protobuf", version = "0.0.0-20261001-ca1c3d3")
 
 # https://registry.bazel.build/modules/abseil-cpp
 bazel_dep(name = "abseil-cpp", version = "20260526.0")
