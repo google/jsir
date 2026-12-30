@@ -129,8 +129,9 @@ void MakeCheckOpValueString(std::ostream* os, unsigned char* v);
 
 // Build the error message string.  Specify no inlining for code size.
 template <typename T1, typename T2>
-std::string* MakeCheckOpString(const T1& v1, const T2& v2,
-                               const char* exprtext) ABSL_ATTRIBUTE_NOINLINE;
+ABSL_ATTRIBUTE_NOINLINE std::string* MakeCheckOpString(const T1& v1,
+                                                       const T2& v2,
+                                                       const char* exprtext);
 
 template <typename T1, typename T2>
 std::string* MakeCheckOpString(const T1& v1, const T2& v2,
